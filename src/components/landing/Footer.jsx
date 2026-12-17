@@ -12,7 +12,6 @@ export default function Footer() {
   const footerLinks = {
     product: [
       { name: 'Casos de Uso', href: '/casos-de-uso' },
-      { name: 'Pricing', href: '#pricing' },
       { name: 'Testimonios', href: '#testimonios' },
     ],
     company: [

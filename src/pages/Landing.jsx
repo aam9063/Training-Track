@@ -9,7 +9,6 @@ import About from '../components/landing/About';
 import AIReports from '../components/landing/AIReports';
 import AITrainingSection from '../components/landing/AITrainingSection';
 import Testimonials from '../components/landing/Testimonials';
-import Pricing from '../components/landing/Pricing';
 import FAQ from '../components/landing/FAQ';
 import BlogPreview from '../components/landing/BlogPreview';
 import FinalCTA from '../components/landing/FinalCTA';
@@ -47,7 +46,6 @@ export default function Landing() {
       <AIReports />
       <AITrainingSection />
       <Testimonials />
-      <Pricing audience={audience} onAudienceChange={setAudience} />
       <FAQ />
       <BlogPreview />
       <FinalCTA audience={audience} />

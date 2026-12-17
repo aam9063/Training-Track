@@ -172,12 +172,8 @@ export default function TermsConditions() {
                 </table>
               </div>
               <p className="mt-3">
-                Los precios vigentes están disponibles en la{' '}
-                <Link to="/pricing" className="text-sky-600 dark:text-sky-400 underline">
-                  página de precios
-                </Link>
-                . Todos los precios incluyen los impuestos aplicables (IVA). TrainingTrack se reserva el derecho
-                de modificar los precios, notificando a los usuarios con al menos 30 días de antelación.
+                TrainingTrack es gratuito con límites de uso. TrainingTrack se reserva el derecho
+                de modificar estos términos, notificando a los usuarios con al menos 30 días de antelación.
               </p>
             </section>
 

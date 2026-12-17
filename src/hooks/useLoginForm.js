@@ -51,8 +51,7 @@ export default function useLoginForm() {
 
       if (result.error) throw result.error;
 
-      const userRole = result.data?.user?.user_metadata?.role || 'coach';
-      const redirectPath = userRole === 'athlete' ? '/athlete/dashboard' : '/dashboard';
+      const redirectPath = '/athlete/dashboard';
 
       setTimeout(() => {
         window.location.replace(redirectPath);

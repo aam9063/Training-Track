@@ -1,11 +1,7 @@
-import { useAuth } from '../../contexts/AuthContext';
 import ExerciseLibrary from '../../components/library/ExerciseLibrary';
 import { FiBookOpen } from 'react-icons/fi';
 
 const AthleteLibrary = () => {
-  const { profile, user } = useAuth();
-  const athleteId = profile?.id || user?.id || null;
-
   return (
     <div className="p-4 md:p-6 max-w-7xl mx-auto">
       <header className="mb-5 md:mb-6">
@@ -17,7 +13,7 @@ const AthleteLibrary = () => {
           Consulta el catálogo de ejercicios que tu coach o Hermes IA pueden recomendarte.
         </p>
       </header>
-      <ExerciseLibrary mode="athlete" athleteId={athleteId} />
+      <ExerciseLibrary mode="athlete" />
     </div>
   );
 };

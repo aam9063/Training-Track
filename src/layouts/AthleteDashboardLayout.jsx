@@ -1,15 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { Navigate, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import useSubscription from '../hooks/useSubscription';
 import AthleteSidebar from '../components/athlete/AthleteSidebar';
 import AthleteBottomNav from '../components/athlete/AthleteBottomNav';
 import AthleteMobileHeader from '../components/athlete/AthleteMobileHeader';
 import NotificationPanel from '../components/common/NotificationPanel';
 import PushNotificationBanner from '../components/common/PushNotificationBanner';
-import { TrialBanner } from '../components/common/TrialBanner';
-import { SubscriptionGuard } from '../components/common/SubscriptionGuard';
-import PlanSelectionGuard from '../components/common/PlanSelectionGuard';
 import {
   FiSearch,
   FiUser,
@@ -19,7 +15,6 @@ import {
 
 const AthleteDashboardLayout = () => {
   const { user, loading, profile, profileLoaded, signOut, isIndependent } = useAuth();
-  const { planLabel, isTrialing, isExempt } = useSubscription();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -62,11 +57,8 @@ const AthleteDashboardLayout = () => {
     return <Navigate to="/login" replace />;
   }
 
-  // Wait until the authoritative profile is loaded before deciding a redirect.
-  // Otherwise F5 / tab return (profile momentarily null) would bounce the user
-  // to the coach dashboard and lose the current athlete sub-route.
   if (profileLoaded && profile?.role === 'coach') {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return (
@@ -125,13 +117,6 @@ const AthleteDashboardLayout = () => {
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
                     Atleta
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none ${
-                      isExempt
-                        ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400'
-                        : 'bg-ath-accent-surface text-ath-accent-text'
-                    }`}>
-                      {isExempt ? 'VIP' : isTrialing ? 'Trial' : planLabel}
-                    </span>
                   </p>
                 </div>
                 <button
@@ -167,13 +152,8 @@ const AthleteDashboardLayout = () => {
       {/* Main Content */}
       <div className="pt-[62px] lg:pt-[80px] lg:pl-[88px] lg:pr-3 lg:pb-3">
         <main className="overflow-x-hidden pb-24 lg:pb-0">
-          <TrialBanner />
           <PushNotificationBanner />
-          <PlanSelectionGuard>
-            <SubscriptionGuard>
-              <Outlet />
-            </SubscriptionGuard>
-          </PlanSelectionGuard>
+          <Outlet />
         </main>
       </div>
     </div>

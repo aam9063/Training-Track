@@ -2,11 +2,10 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FiZap, FiChevronLeft, FiChevronRight, FiLoader,
-  FiBarChart2, FiAlertTriangle, FiCheckCircle, FiDownload,
+  FiBarChart2, FiAlertTriangle, FiCheckCircle,
 } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
-import { generateAIReportPDF } from '../../lib/pdfExport';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -69,7 +68,7 @@ function ReportCard({ report, onClick }) {
 
 // ─── Report detail ────────────────────────────────────────────────────────────
 
-function ReportDetail({ report, onBack, athleteName }) {
+function ReportDetail({ report, onBack }) {
   // communication-agent D10 (Phase 8): see ReportCard's matching comment —
   // report.ai_analysis is already masked by the get_weekly_ai_reports RPC
   // this page calls.
@@ -89,16 +88,10 @@ function ReportDetail({ report, onBack, athleteName }) {
 
   return (
     <div className="space-y-4">
-      {/* Back + Download */}
+      {/* Back */}
       <div className="flex items-center justify-between">
         <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition-colors">
           <FiChevronLeft className="w-4 h-4" /> Volver a informes
-        </button>
-        <button
-          onClick={() => generateAIReportPDF({ report, athleteName })}
-          className="flex items-center gap-1.5 text-sm font-medium text-ath-on-accent bg-ath-accent hover:bg-ath-accent-hover px-3 py-1.5 rounded-lg transition-colors"
-        >
-          <FiDownload className="w-3.5 h-3.5" /> Descargar PDF
         </button>
       </div>
 
@@ -208,7 +201,6 @@ function ReportDetail({ report, onBack, athleteName }) {
 
 export default function MyReports() {
   const { user, profile } = useAuth();
-  const athleteName = profile?.athlete?.name || profile?.name || user?.user_metadata?.name || '';
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
@@ -278,7 +270,7 @@ export default function MyReports() {
       <AnimatePresence mode="wait">
         {selected ? (
           <motion.div key="detail" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}>
-            <ReportDetail report={selected} onBack={() => setSelected(null)} athleteName={athleteName} />
+            <ReportDetail report={selected} onBack={() => setSelected(null)} />
           </motion.div>
         ) : (
           <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

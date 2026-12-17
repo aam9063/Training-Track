@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   FiChevronLeft,
   FiChevronRight,
-  FiDownload,
   FiCalendar,
   FiLoader,
   FiX,
@@ -23,7 +22,6 @@ import {
 } from 'react-icons/fi';
 import { listGymFilesForAthlete } from '../../services/gymFilesService';
 import { SiStrava } from 'react-icons/si';
-import { generateWeeklyPDF } from '../../lib/pdfExport';
 import { useAuth } from '../../contexts/AuthContext';
 import {
   getWeeklyTraining,
@@ -66,7 +64,7 @@ const Training = () => {
   const [selectedDay, setSelectedDay] = useState(null);
   const [selectedDayIndex, setSelectedDayIndex] = useState(null);
 
-  const { athletePaces, latestVam, latestConconiTest, personalBests } = useAthleteTestData(profile?.id);
+  const { athletePaces, latestVam, latestConconiTest } = useAthleteTestData(profile?.id);
 
   const {
     stravaConnected, stravaActivities, loadingStrava,
@@ -230,18 +228,6 @@ const Training = () => {
     }
   };
 
-  const downloadPDF = () => {
-    generateWeeklyPDF({
-      athleteName: `${profile.first_name || ''} ${profile.last_name || ''}`.trim().toUpperCase(),
-      personalBests,
-      athletePaces,
-      latestVam,
-      latestConconiTest,
-      trainings,
-      weekDays,
-    });
-  };
-
   // getTypeLabel, getTypeColor, getPaceLabel, formatDistance, formatRest imported from trainingHelpers.js
 
   const hasAnyTraining = Object.keys(trainings).length > 0;
@@ -272,14 +258,6 @@ const Training = () => {
             {activeTab === 'week' ? 'Plan semanal de entrenamiento' : 'Últimos 30 días · Strava'}
           </p>
         </div>
-        <button
-          onClick={downloadPDF}
-          disabled={!hasAnyTraining}
-          className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-ath-text-secondary border border-ath-border rounded-xl hover:bg-ath-inset disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        >
-          <FiDownload className="w-4 h-4" />
-          <span>PDF</span>
-        </button>
       </div>
 
       {/* ===== MATERIAL DE FUERZA ===== */}

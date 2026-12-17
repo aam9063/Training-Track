@@ -15,9 +15,7 @@ export default function Login() {
   // Redirigir si ya está logueado
   useEffect(() => {
     if (user) {
-      const userRole = user.user_metadata?.role || 'coach';
-      const redirectPath = userRole === 'athlete' ? '/athlete/dashboard' : '/dashboard';
-      navigate(redirectPath, { replace: true });
+      navigate('/athlete/dashboard', { replace: true });
     }
   }, [user, loading, navigate]);
 

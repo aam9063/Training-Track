@@ -8,14 +8,9 @@ import {
   FiTag,
   FiTarget,
   FiVideo,
-  FiMessageSquare,
   FiPlus,
 } from 'react-icons/fi';
 import { searchExercises, getFacets } from '../../services/exerciseLibraryService';
-import {
-  listCoachNotes,
-  listNotesForAthlete,
-} from '../../services/coachExerciseNotesService';
 import ExerciseDetailModal from './ExerciseDetailModal';
 import ExerciseFormModal from './ExerciseFormModal';
 
@@ -66,11 +61,10 @@ const LEVEL_DOT_COLOR = {
  *
  * Props:
  *  - mode: 'coach' | 'athlete'
- *  - coachId: requerido si mode='coach' (para incluir sus customs y mostrar notas)
- *  - athleteId: requerido si mode='athlete' (para mostrar notas del coach asignado)
+ *  - coachId: requerido si mode='coach' (para incluir sus customs)
  *  - onPickExercise?: (kind, exercise) => void  (solo coach, opcional)
  */
-const ExerciseLibrary = ({ mode = 'coach', coachId = null, athleteId = null, onPickExercise = null }) => {
+const ExerciseLibrary = ({ mode = 'coach', coachId = null, onPickExercise = null }) => {
   const [kind, setKind] = useState('running');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -80,7 +74,6 @@ const ExerciseLibrary = ({ mode = 'coach', coachId = null, athleteId = null, onP
 
   const [exercises, setExercises] = useState([]);
   const [facets, setFacets] = useState({ category: [], level: [], tag: [], bodyRegion: [] });
-  const [notesMap, setNotesMap] = useState(new Map());
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
   const [formState, setFormState] = useState({ open: false, mode: 'create', exercise: null });
@@ -89,7 +82,7 @@ const ExerciseLibrary = ({ mode = 'coach', coachId = null, athleteId = null, onP
   const reload = useCallback(async () => {
     setLoading(true);
     try {
-      const [exRes, facetsRes, notesRes] = await Promise.all([
+      const [exRes, facetsRes] = await Promise.all([
         searchExercises({
           kind,
           coachId: mode === 'coach' ? coachId : null,
@@ -101,19 +94,13 @@ const ExerciseLibrary = ({ mode = 'coach', coachId = null, athleteId = null, onP
           limit: 200,
         }),
         getFacets({ kind, coachId: mode === 'coach' ? coachId : null }),
-        mode === 'coach' && coachId
-          ? listCoachNotes(coachId, kind)
-          : athleteId
-            ? listNotesForAthlete(athleteId, kind)
-            : Promise.resolve({ data: new Map(), error: null }),
       ]);
       setExercises(exRes.data || []);
       setFacets(facetsRes.data || { category: [], level: [], tag: [], bodyRegion: [] });
-      setNotesMap(notesRes.data || new Map());
     } finally {
       setLoading(false);
     }
-  }, [kind, search, category, level, tags, bodyRegion, mode, coachId, athleteId]);
+  }, [kind, search, category, level, tags, bodyRegion, mode, coachId]);
 
   useEffect(() => {
     reload();
@@ -134,13 +121,6 @@ const ExerciseLibrary = ({ mode = 'coach', coachId = null, athleteId = null, onP
     () => !!(search || category || level || bodyRegion.length || tags.length),
     [search, category, level, bodyRegion, tags]
   );
-
-  const handleNoteUpdated = () => {
-    // refresca el mapa de notas tras edicion en el modal
-    if (mode === 'coach' && coachId) {
-      listCoachNotes(coachId, kind).then((res) => setNotesMap(res.data || new Map()));
-    }
-  };
 
   const canCreate = mode === 'coach' && !!coachId;
   const isEditable = (ex) => mode === 'coach' && ex?.is_custom && ex?.coach_id === coachId;
@@ -279,7 +259,6 @@ const ExerciseLibrary = ({ mode = 'coach', coachId = null, athleteId = null, onP
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
         <AnimatePresence mode="popLayout">
           {exercises.map((ex) => {
-            const note = notesMap.get(ex.id);
             const hasVideo = kind === 'gym' && !!ex.video_url;
             return (
               <motion.button
@@ -316,11 +295,6 @@ const ExerciseLibrary = ({ mode = 'coach', coachId = null, athleteId = null, onP
                       <FiVideo className="w-3 h-3" /> vídeo
                     </span>
                   )}
-                  {note && (
-                    <span className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-0.5" title="Nota del coach">
-                      <FiMessageSquare className="w-3 h-3" /> nota
-                    </span>
-                  )}
                   {ex.is_custom && (
                     <span className="text-[10px] text-violet-600 dark:text-violet-400">custom</span>
                   )}
@@ -342,12 +316,9 @@ const ExerciseLibrary = ({ mode = 'coach', coachId = null, athleteId = null, onP
         exercise={selected}
         kind={kind}
         mode={mode}
-        coachId={coachId}
         canEdit={isEditable(selected)}
-        existingNote={selected ? notesMap.get(selected.id) : null}
         onClose={() => setSelected(null)}
         onPickExercise={onPickExercise}
-        onNoteSaved={handleNoteUpdated}
         onEdit={(ex) => {
           setSelected(null);
           setFormState({ open: true, mode: 'edit', exercise: ex });

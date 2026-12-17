@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { FiZap, FiLock } from 'react-icons/fi';
-import { Link } from 'react-router-dom';
 import useAiAnalysisQuota from '../../hooks/useAiAnalysisQuota';
 import { AiAnalysisPanel } from './AiAnalysisPanel';
 import { STATE_ICON_CLASSES } from '../../lib/themeClasses';
@@ -100,7 +99,7 @@ export function MetricAIAnalyzer({
                 Cuota mensual agotada
               </h3>
               <p className="text-sm text-ath-text-secondary">
-                Ya has usado todos tus análisis con IA de este mes. Actualiza a Premium para desbloquear análisis ilimitados.
+                Ya has usado todos tus análisis con IA de este mes. Tu cuota se renovará el mes que viene.
               </p>
               <div className="flex items-center gap-2 pt-2">
                 <button
@@ -110,14 +109,6 @@ export function MetricAIAnalyzer({
                 >
                   Cerrar
                 </button>
-                <Link
-                  to="/pricing"
-                  onClick={() => setUpgradeOpen(false)}
-                  className="inline-flex items-center gap-2 px-5 py-2 rounded-lg bg-ath-accent text-ath-on-accent text-sm font-semibold hover:bg-ath-accent-hover transition-colors"
-                >
-                  <FiZap className="w-4 h-4" />
-                  Ver planes
-                </Link>
               </div>
             </div>
           </div>

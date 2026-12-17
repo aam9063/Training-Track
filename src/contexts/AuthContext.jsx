@@ -1,7 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { toLocalDateStr } from '../lib/dateUtils';
-import { sendEmail } from '../services/emailService';
 
 const AuthContext = createContext(undefined);
 
@@ -45,46 +44,20 @@ export function AuthProvider({ children }) {
         return null;
       }
 
-      // Then get role-specific data
+      // Athlete-specific data
       let roleData = null;
-      if (userData.role === 'coach') {
-        const { data: coachData, error: coachError } = await supabase
-          .from('coaches')
-          .select('*')
-          .eq('id', userId)
-          .single();
-
-        if (!coachError) roleData = coachData;
-      } else if (userData.role === 'athlete') {
-        const { data: athleteData, error: athleteError } = await supabase
-          .from('athletes')
-          .select(`
-            *,
-            coach_athlete_relationship(
-              id,
-              coach_id,
-              status,
-              start_date
-            )
-          `)
-          .eq('id', userId)
-          .single();
-
-        if (!athleteError) roleData = athleteData;
-      }
-
-      // Fetch subscription data
-      const { data: subscription } = await supabase
-        .from('subscriptions')
+      const { data: athleteData, error: athleteError } = await supabase
+        .from('athletes')
         .select('*')
-        .eq('user_id', userId)
-        .maybeSingle();
+        .eq('id', userId)
+        .single();
+
+      if (!athleteError) roleData = athleteData;
 
       setProfileError(null);
       return {
         ...userData,
-        ...(userData.role === 'coach' ? { coach: roleData } : { athlete: roleData }),
-        subscription: subscription || null,
+        athlete: roleData,
       };
     } catch (err) {
       setProfileError(err);
@@ -108,7 +81,7 @@ export function AuthProvider({ children }) {
           const initialProfile = {
             id: session.user.id,
             email: session.user.email,
-            role: session.user.user_metadata?.role || 'coach',
+            role: session.user.user_metadata?.role || 'athlete',
             first_name: session.user.user_metadata?.first_name || 'Usuario',
             last_name: session.user.user_metadata?.last_name || '',
             is_independent: session.user.user_metadata?.is_independent || false,
@@ -195,7 +168,7 @@ export function AuthProvider({ children }) {
           const metadataProfile = {
             id: session.user.id,
             email: session.user.email,
-            role: session.user.user_metadata?.role || 'coach',
+            role: session.user.user_metadata?.role || 'athlete',
             first_name: session.user.user_metadata?.first_name || 'Usuario',
             last_name: session.user.user_metadata?.last_name || '',
             is_independent: session.user.user_metadata?.is_independent || false,
@@ -234,56 +207,6 @@ export function AuthProvider({ children }) {
       subscription.unsubscribe();
     };
   }, [fetchProfile]);
-
-  // Tracks welcome-email attempts for the current session to avoid re-sending
-  // if profile re-renders before the DB flag round-trips (or if the column
-  // does not yet exist in this environment).
-  const welcomeAttemptedRef = useRef(new Set());
-
-  // Send a welcome transactional email the first time a profile loads without
-  // `welcome_email_sent=true`. Failures are swallowed so auth flow is never
-  // blocked — the DB column may not yet exist in some environments.
-  useEffect(() => {
-    if (!profile || !profileLoaded) return;
-    if (!profile.id || !user?.email || !profile.role) return;
-    if (profile.welcome_email_sent) return;
-    if (welcomeAttemptedRef.current.has(profile.id)) return;
-    welcomeAttemptedRef.current.add(profile.id);
-
-    const template = profile.role === 'coach' ? 'welcome-coach' : 'welcome-athlete';
-    const loginUrl = profile.role === 'coach'
-      ? 'https://trainingtrack.es/dashboard'
-      : 'https://trainingtrack.es/athlete/dashboard';
-    const userName = profile.first_name || user.email.split('@')[0] || 'Usuario';
-
-    (async () => {
-      try {
-        const { error } = await sendEmail({
-          to: user.email,
-          template,
-          vars: { userName, loginUrl },
-        });
-        if (error) {
-          console.warn('[welcome-email] failed', error);
-          return;
-        }
-        // Mark as sent. Column may not exist yet — swallow that specific error.
-        try {
-          const { error: updError } = await supabase
-            .from('users')
-            .update({ welcome_email_sent: true })
-            .eq('id', profile.id);
-          if (updError) {
-            console.warn('[welcome-email] flag update failed (ok if column missing)', updError.message);
-          }
-        } catch (flagErr) {
-          console.warn('[welcome-email] flag update threw', flagErr);
-        }
-      } catch (err) {
-        console.warn('[welcome-email] unexpected error', err);
-      }
-    })();
-  }, [profile, profileLoaded, user?.email]);
 
   // Sign up with email
   const signUp = useCallback(async ({ email, password, role, firstName, lastName, coachEmail, coachId, isIndependent }) => {
@@ -327,30 +250,11 @@ export function AuthProvider({ children }) {
 
   // Sign in with Google
   // metadata: { role, coachId, coachEmail } — saved to localStorage for post-OAuth callback
-  // pendingPlan: { planKey, billingInterval, role } — saved to sessionStorage so
-  // AuthCallback can commit the plan after OAuth returns. Safe to call from
-  // landing pages or entry points that don't manage sessionStorage themselves.
-  const signInWithGoogle = useCallback(async (metadata = null, pendingPlan = null) => {
+  const signInWithGoogle = useCallback(async (metadata = null) => {
     try {
       // Store registration metadata before redirect (OAuth loses state)
       if (metadata) {
         localStorage.setItem('google_oauth_metadata', JSON.stringify(metadata));
-      }
-
-      // Store pending plan selection before redirect (tab-scoped)
-      if (pendingPlan?.planKey) {
-        try {
-          sessionStorage.setItem(
-            'pending_plan_selection',
-            JSON.stringify({
-              plan_key: pendingPlan.planKey,
-              billing_interval: pendingPlan.billingInterval || 'month',
-              role: pendingPlan.role || metadata?.role || null,
-            }),
-          );
-        } catch {
-          // sessionStorage unavailable — non-blocking.
-        }
       }
 
       const { data, error } = await supabase.auth.signInWithOAuth({
@@ -365,7 +269,6 @@ export function AuthProvider({ children }) {
     } catch (error) {
       // Clean up on error
       localStorage.removeItem('google_oauth_metadata');
-      try { sessionStorage.removeItem('pending_plan_selection'); } catch { /* ignore */ }
       return { data: null, error };
     }
   }, []);

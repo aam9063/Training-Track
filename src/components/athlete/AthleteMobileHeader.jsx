@@ -4,13 +4,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiUser, FiMessageSquare, FiLogOut, FiSun, FiMoon } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import useSubscription from '../../hooks/useSubscription';
 import NotificationPanel from '../common/NotificationPanel';
 
 const AthleteMobileHeader = () => {
   const { user, profile, signOut, isIndependent } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const { planLabel, isTrialing, isExempt } = useSubscription();
   const navigate = useNavigate();
   const [showUserMenu, setShowUserMenu] = useState(false);
   const menuRef = useRef(null);
@@ -73,13 +71,6 @@ const AthleteMobileHeader = () => {
                     </p>
                     <p className="text-xs text-ath-text-muted flex items-center gap-1.5 flex-wrap mt-0.5">
                       Atleta
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-semibold leading-none ${
-                        isExempt
-                          ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400'
-                          : 'bg-ath-accent-surface text-ath-accent-text'
-                      }`}>
-                        {isExempt ? 'VIP' : isTrialing ? 'Trial' : planLabel}
-                      </span>
                     </p>
                   </div>
 

@@ -10,7 +10,6 @@ import {
   FiLock,
   FiBookmark,
 } from 'react-icons/fi';
-import { Link } from 'react-router-dom';
 import { analyzeMetricChart } from '../../services/metricAnalysisService';
 import {
   STATUS_BADGE_CLASSES,
@@ -209,16 +208,8 @@ export function AiAnalysisPanel({
             Has alcanzado tu cuota mensual
           </h3>
           <p className="text-sm text-ath-text-secondary max-w-sm">
-            Actualiza a Premium para obtener análisis ilimitados con IA y desbloquear todas las funciones avanzadas.
+            Has usado todos tus análisis con IA de este mes. Tu cuota se renovará el mes que viene.
           </p>
-          <Link
-            to="/pricing"
-            onClick={onClose}
-            className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-ath-accent text-ath-on-accent text-sm font-semibold hover:bg-ath-accent-hover transition-colors"
-          >
-            <FiZap className="w-4 h-4" />
-            Descubrir Premium
-          </Link>
         </div>
       );
     }

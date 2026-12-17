@@ -1,20 +1,9 @@
-import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FiX,
-  FiMessageSquare,
-  FiSave,
   FiAlertTriangle,
-  FiEdit3,
-  FiTrash2,
-  FiPlus,
   FiEdit2,
 } from 'react-icons/fi';
-import {
-  upsertCoachNote,
-  deleteCoachNote,
-} from '../../services/coachExerciseNotesService';
-import { showSuccess, showError } from '../../lib/toast';
 
 const formatSeconds = (s) => {
   if (s == null) return '';
@@ -111,58 +100,15 @@ const ExerciseDetailModal = ({
   exercise,
   kind,
   mode,
-  coachId,
-  existingNote,
   canEdit = false,
   onClose,
   onPickExercise,
-  onNoteSaved,
   onEdit,
 }) => {
-  const [editingNote, setEditingNote] = useState(false);
-  const [noteDraft, setNoteDraft] = useState('');
-  const [saving, setSaving] = useState(false);
-
-  // Reset cuando cambia el ejercicio
-  useEffect(() => {
-    setEditingNote(false);
-    setNoteDraft(existingNote?.note || '');
-  }, [exercise?.id, existingNote?.note]);
-
   if (!exercise) return null;
 
   const isCoach = mode === 'coach';
-  const canEditNote = isCoach && !!coachId;
   const embedUrl = kind === 'gym' ? youtubeEmbedUrl(exercise.video_url) : null;
-
-  const handleSaveNote = async () => {
-    if (!coachId) return;
-    setSaving(true);
-    const { error } = await upsertCoachNote(coachId, kind, exercise.id, noteDraft);
-    setSaving(false);
-    if (error) {
-      showError('No se pudo guardar la nota');
-      return;
-    }
-    showSuccess(noteDraft.trim() ? 'Nota guardada' : 'Nota eliminada');
-    setEditingNote(false);
-    onNoteSaved?.();
-  };
-
-  const handleDeleteNote = async () => {
-    if (!coachId) return;
-    setSaving(true);
-    const { error } = await deleteCoachNote(coachId, kind, exercise.id);
-    setSaving(false);
-    if (error) {
-      showError('No se pudo eliminar la nota');
-      return;
-    }
-    showSuccess('Nota eliminada');
-    setEditingNote(false);
-    setNoteDraft('');
-    onNoteSaved?.();
-  };
 
   return (
     <AnimatePresence>
@@ -336,75 +282,6 @@ const ExerciseDetailModal = ({
                   ))}
                 </div>
               )}
-
-              {/* Nota del coach */}
-              <Section
-                title="Nota del coach"
-                icon={<FiMessageSquare className="w-3.5 h-3.5 text-amber-500" />}
-              >
-                {editingNote ? (
-                  <div className="space-y-2">
-                    <textarea
-                      value={noteDraft}
-                      onChange={(e) => setNoteDraft(e.target.value)}
-                      rows={3}
-                      placeholder="Escribe una nota visible para todos tus atletas en este ejercicio…"
-                      className="w-full p-2.5 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
-                    />
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={handleSaveNote}
-                        disabled={saving}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500 hover:bg-sky-600 disabled:opacity-50 text-white flex items-center gap-1.5"
-                      >
-                        <FiSave className="w-3.5 h-3.5" />
-                        Guardar
-                      </button>
-                      <button
-                        onClick={() => { setEditingNote(false); setNoteDraft(existingNote?.note || ''); }}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5"
-                      >
-                        Cancelar
-                      </button>
-                      {existingNote && (
-                        <button
-                          onClick={handleDeleteNote}
-                          disabled={saving}
-                          className="ml-auto px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 flex items-center gap-1.5"
-                        >
-                          <FiTrash2 className="w-3.5 h-3.5" />
-                          Eliminar
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ) : existingNote ? (
-                  <div className="space-y-2">
-                    <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap p-2.5 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20">
-                      {existingNote.note}
-                    </p>
-                    {canEditNote && (
-                      <button
-                        onClick={() => setEditingNote(true)}
-                        className="text-xs font-medium text-sky-600 dark:text-sky-400 hover:underline flex items-center gap-1"
-                      >
-                        <FiEdit3 className="w-3.5 h-3.5" />
-                        Editar nota
-                      </button>
-                    )}
-                  </div>
-                ) : canEditNote ? (
-                  <button
-                    onClick={() => setEditingNote(true)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 border border-dashed border-slate-300 dark:border-white/15 hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-400 flex items-center gap-1.5"
-                  >
-                    <FiPlus className="w-3.5 h-3.5" />
-                    Añadir nota para mis atletas
-                  </button>
-                ) : (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Tu coach no ha dejado nota en este ejercicio.</p>
-                )}
-              </Section>
             </div>
 
             {/* Footer con acciones */}

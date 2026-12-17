@@ -3,7 +3,6 @@ import { showSuccess, showError, showWarning } from '../../lib/toast';
 import { useAuth } from '../../contexts/AuthContext';
 import { uploadProfileImage, deleteProfileImage } from '../../services/storageService';
 import ImageCropModal from '../../components/common/ImageCropModal';
-import { SubscriptionSection } from '../../components/common/SubscriptionSection';
 import DeleteAccountModal from '../../components/common/DeleteAccountModal';
 import { motion } from 'framer-motion';
 import {
@@ -679,7 +678,6 @@ const Profile = () => {
       </motion.div>
 
       {/* Subscription Management */}
-      <SubscriptionSection />
 
       {/* Delete account confirmation modal (triggered from header button) */}
       <DeleteAccountModal

@@ -16,7 +16,6 @@ import {
   FiCheck,
   FiCheckCircle,
   FiSkipForward,
-  FiDownload,
   FiX,
   FiHeart,
   FiTrendingUp,
@@ -35,14 +34,13 @@ import PlanPreviewInline from '../../components/athlete/PlanPreviewInline';
 import SessionCompletionModal from '../../components/athlete/SessionCompletionModal';
 import { saveRpeToSession } from '../../services/sessionCompletionService';
 import { showError, showSuccess } from '../../lib/toast';
-import { generateWeeklyPDF } from '../../lib/pdfExport';
 import { getMyWeeklySessions } from '../../services/independentPlanService';
 import { DAYS_OF_WEEK } from '../../services/weeklyTrainingService';
 import { getActivityTypeLabel } from '../../services/stravaService';
 import { getRPEEmoji } from '../../services/rpeService';
 import { inferTrainingType, toLocalDateStr } from '../../lib/dateUtils';
 import useAthleteTestData from '../../hooks/useAthleteTestData';
-import VAMTestModal from '../../components/dashboard/VAMTestModal';
+import VAMTestModal from '../../components/athlete/VAMTestModal';
 import {
   BG_COLORS, PCT_LABELS,
   fmtPaceTest, fmtRecTest, fmtVamP,
@@ -158,18 +156,6 @@ function ActivePlanView({
   const weekDays = getWeekDays(currentWeek);
   const hasAnyTraining = Object.keys(trainings).length > 0;
 
-  const downloadPDF = () => {
-    generateWeeklyPDF({
-      athleteName: `${profile?.first_name || ''} ${profile?.last_name || ''}`.trim().toUpperCase(),
-      personalBests: [],
-      athletePaces: [],
-      latestVam: null,
-      latestConconiTest: null,
-      trainings,
-      weekDays,
-    });
-  };
-
   const openCompletionModal = (e, session) => {
     e.stopPropagation();
     setCompletionModalSession(session);
@@ -209,14 +195,6 @@ function ActivePlanView({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={downloadPDF}
-            disabled={!hasAnyTraining}
-            className="flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-ath-text-secondary border border-ath-border rounded-xl hover:bg-ath-inset disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          >
-            <FiDownload className="w-4 h-4" />
-            <span className="hidden sm:inline">PDF</span>
-          </button>
           <button
             onClick={onGenerate}
             disabled={generating || !rateLimit.canGenerate}

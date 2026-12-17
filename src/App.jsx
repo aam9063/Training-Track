@@ -5,7 +5,6 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { Toaster } from 'sileo';
-import DashboardLayout from './layouts/DashboardLayout';
 import AthleteDashboardLayout from './layouts/AthleteDashboardLayout';
 import PWAInstallPrompt from './components/common/PWAInstallPrompt';
 import './index.css';
@@ -22,34 +21,12 @@ const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Blog = lazy(() => import('./pages/blog/Blog'));
 const BlogPost = lazy(() => import('./pages/blog/BlogPost'));
 const AuthCallback = lazy(() => import('./pages/AuthCallback'));
-const PricingPage = lazy(() => import('./pages/PricingPage'));
 const TermsConditions = lazy(() => import('./pages/TermsConditions'));
-const CheckoutSuccess = lazy(() => import('./pages/CheckoutSuccess'));
-const SelectPlan = lazy(() => import('./pages/SelectPlan'));
 
-// Coach pages
-const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'));
-const Athletes = lazy(() => import('./pages/dashboard/Athletes'));
-const AthleteProfile = lazy(() => import('./pages/dashboard/AthleteProfile'));
-const CoachActivityDetailPage = lazy(() => import('./pages/dashboard/CoachActivityDetailPage'));
-const AthleteMetricsView = lazy(() => import('./pages/dashboard/AthleteMetricsView'));
-const Metrics = lazy(() => import('./pages/dashboard/Metrics'));
-const Calendar = lazy(() => import('./pages/dashboard/Calendar'));
-const Profile = lazy(() => import('./pages/dashboard/Profile'));
-const CoachMessages = lazy(() => import('./pages/dashboard/Messages'));
-const Planning = lazy(() => import('./pages/dashboard/Planning'));
-const AIReports = lazy(() => import('./pages/dashboard/AIReports'));
-const Library = lazy(() => import('./pages/dashboard/Library'));
 
-// Admin pages
-const AdminLayout = lazy(() => import('./layouts/AdminLayout'));
-const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
-const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
-const AdminUsers = lazy(() => import('./pages/admin/Users'));
-const AdminUserDetail = lazy(() => import('./pages/admin/UserDetail'));
-const AdminWaitlist = lazy(() => import('./pages/admin/Waitlist'));
 
 // Athlete pages
+const Profile = lazy(() => import('./pages/athlete/Profile'));
 const AthleteDashboard = lazy(() => import('./pages/athlete/Dashboard'));
 const Training = lazy(() => import('./pages/athlete/Training'));
 const AthleteCalendar = lazy(() => import('./pages/athlete/AthleteCalendar'));
@@ -79,17 +56,6 @@ const IndependentRoute = ({ children }) => {
   // own loading state) instead of redirecting away.
   if (!profileLoaded && !profile) return children;
   return isIndependent ? children : <Navigate to="/athlete/dashboard" replace />;
-};
-
-// Guard: requires an authenticated session but no specific role or plan.
-// Used by /select-plan so anonymous visitors are redirected to /login instead
-// of hitting commitPlanSelection and getting an `unauthorized` error. Must
-// NOT be wrapped with PlanSelectionGuard (would cause a self-redirect loop).
-const AuthenticatedRoute = ({ children }) => {
-  const { user, loading } = useAuth();
-  if (loading) return null;
-  if (!user) return <Navigate to="/login" replace />;
-  return children;
 };
 
 // Loading fallback
@@ -122,33 +88,7 @@ function App() {
                 <Route path="/terminos-y-condiciones" element={<TermsConditions />} />
                 <Route path="/blog" element={<Blog />} />
                 <Route path="/blog/:slug" element={<BlogPost />} />
-                <Route path="/pricing" element={<PricingPage />} />
                 <Route path="/auth/callback" element={<AuthCallback />} />
-                <Route path="/checkout/success" element={<CheckoutSuccess />} />
-                <Route
-                  path="/select-plan"
-                  element={
-                    <AuthenticatedRoute>
-                      <SelectPlan />
-                    </AuthenticatedRoute>
-                  }
-                />
-
-                {/* Protected Coach Dashboard Routes */}
-                <Route path="/dashboard" element={<DashboardLayout />}>
-                  <Route index element={<Dashboard />} />
-                  <Route path="athletes" element={<Athletes />} />
-                  <Route path="athletes/:athleteId" element={<AthleteProfile />} />
-                  <Route path="athletes/:athleteId/metrics" element={<AthleteMetricsView />} />
-                  <Route path="athletes/:athleteId/activity/:activityId" element={<CoachActivityDetailPage />} />
-                  <Route path="planning" element={<Planning />} />
-                  <Route path="library" element={<Library />} />
-                  <Route path="metrics" element={<Metrics />} />
-                  <Route path="calendar" element={<Calendar />} />
-                  <Route path="profile" element={<Profile />} />
-                  <Route path="messages" element={<CoachMessages />} />
-                  <Route path="ai-reports" element={<AIReports />} />
-                </Route>
 
                 {/* Protected Athlete Dashboard Routes */}
                 <Route path="/athlete" element={<AthleteDashboardLayout />}>
@@ -169,17 +109,6 @@ function App() {
                   <Route path="my-plan/activity/:activityId" element={<IndependentRoute><IndependentActivityDetailPage /></IndependentRoute>} />
                   <Route path="competitions" element={<IndependentRoute><Competitions /></IndependentRoute>} />
                   <Route path="ai-assistant" element={<IndependentRoute><AIAssistant /></IndependentRoute>} />
-                </Route>
-
-                {/* Admin Login (public) */}
-                <Route path="/admin/login" element={<AdminLogin />} />
-
-                {/* Protected Admin Routes */}
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<AdminDashboard />} />
-                  <Route path="users" element={<AdminUsers />} />
-                  <Route path="users/:userId" element={<AdminUserDetail />} />
-                  <Route path="waitlist" element={<AdminWaitlist />} />
                 </Route>
 
                 {/* 404 */}

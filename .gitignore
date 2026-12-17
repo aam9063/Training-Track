@@ -27,18 +27,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-*.claude/*
 .atl/*
-docs/*
 
 .mcp.json
-.claude/*
-.agents/*
 
 # Supabase CLI local machine state (project ref, pooler URL, linked project) — not source, don't version
 supabase/.temp/*
 supabase/.branches/*
 
-AGENTS.md
-CLAUDE.md
 .gga

@@ -1,78 +1,37 @@
 import { Link } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext';
+import { FiCalendar, FiMessageCircle, FiMoon, FiSun, FiUser } from 'react-icons/fi';
 import { useTheme } from '../../contexts/ThemeContext';
-import { useNotifications } from '../../contexts/NotificationContext';
-import {
-  FiHome,
-  FiCalendar,
-  FiActivity,
-  FiBarChart2,
-  FiWatch,
-  FiMessageSquare,
-  FiSun,
-  FiMoon,
-  FiZap,
-  FiClipboard,
-  FiFlag,
-  FiFileText,
-  FiBookOpen,
-  FiMessageCircle,
-} from 'react-icons/fi';
-import { AppRail, navTileClass } from '../../shared/ui';
+import { useI18n } from '../../shared/i18n';
+import { AppRail, BrandMark, navTileClass } from '../../shared/ui';
 
 /**
- * Desktop floating rail of the athlete app: logo on top, icon + short label
- * per item, active item on the accent tile, theme toggle at the bottom.
+ * Desktop floating rail of the athlete app: green logo tile on top, Chat / Calendario / Perfil,
+ * moon/sun theme toggle pinned at the bottom.
  */
 const AthleteSidebar = () => {
-  const { isIndependent } = useAuth();
+  const { t } = useI18n();
   const { theme, toggleTheme } = useTheme();
-  const { unreadMessages } = useNotifications();
-
-  const independentMenuItems = [
-    { to: '/athlete/chat', icon: FiMessageCircle, label: 'Chat' },
-    { to: '/athlete/dashboard', icon: FiHome, label: 'Inicio', end: true },
-    { to: '/athlete/my-plan', icon: FiClipboard, label: 'Mi plan' },
-    { to: '/athlete/calendar', icon: FiCalendar, label: 'Calendario' },
-    { to: '/athlete/metrics', icon: FiBarChart2, label: 'Métricas' },
-    { to: '/athlete/competitions', icon: FiFlag, label: 'Competiciones' },
-    { to: '/athlete/library', icon: FiBookOpen, label: 'Biblioteca' },
-    { to: '/athlete/analysis-history', icon: FiFileText, label: 'Análisis' },
-    { to: '/athlete/devices', icon: FiWatch, label: 'Dispositivos' },
+  const tabs = [
+    { to: '/athlete/chat', icon: FiMessageCircle, label: t('nav.chat') },
+    { to: '/athlete/calendar', icon: FiCalendar, label: t('nav.calendar') },
+    { to: '/athlete/profile', icon: FiUser, label: t('nav.profile') },
   ];
-
-  const coachedMenuItems = [
-    { to: '/athlete/chat', icon: FiMessageCircle, label: 'Chat' },
-    { to: '/athlete/dashboard', icon: FiHome, label: 'Inicio', end: true },
-    { to: '/athlete/training', icon: FiActivity, label: 'Entrenos' },
-    { to: '/athlete/calendar', icon: FiCalendar, label: 'Calendario' },
-    { to: '/athlete/metrics', icon: FiBarChart2, label: 'Métricas' },
-    { to: '/athlete/my-reports', icon: FiZap, label: 'Informes IA' },
-    { to: '/athlete/library', icon: FiBookOpen, label: 'Biblioteca' },
-    { to: '/athlete/analysis-history', icon: FiFileText, label: 'Análisis' },
-    { to: '/athlete/devices', icon: FiWatch, label: 'Dispositivos' },
-    { to: '/athlete/messages', icon: FiMessageSquare, label: 'Mensajes', badge: unreadMessages },
-  ];
-
   const isLight = theme === 'light';
   const ThemeIcon = isLight ? FiMoon : FiSun;
+  const themeLabel = isLight ? t('nav.themeDark') : t('nav.themeLight');
 
   return (
     <AppRail
+      label={t('nav.label')}
       brand={
-        <Link to="/athlete/dashboard" className="block rounded-control" aria-label="TrainingTrack, inicio">
-          <img
-            src={isLight ? '/img/logo-user.png' : '/img/logo-user-dark.png'}
-            alt=""
-            className="size-10 rounded-control object-contain"
-          />
+        <Link to="/athlete/calendar" className="block rounded-control" aria-label={t('nav.home')}>
+          <BrandMark className="size-11" />
         </Link>
       }
-      items={isIndependent ? independentMenuItems : coachedMenuItems}
+      items={tabs}
       footer={
-        <button type="button" onClick={toggleTheme} className={navTileClass(false, 'w-full px-1 py-2')}>
+        <button type="button" onClick={toggleTheme} aria-label={themeLabel} title={themeLabel} className={navTileClass(false, 'size-12 justify-center')}>
           <ThemeIcon className="size-5" aria-hidden />
-          <span>{isLight ? 'Modo oscuro' : 'Modo claro'}</span>
         </button>
       }
     />

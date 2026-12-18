@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { postAuthPath } from '../features/auth';
+import { useI18n } from '../shared/i18n';
 
 export default function AuthCallback() {
   const navigate = useNavigate();
-  const { profileLoaded, user, refreshProfile } = useAuth();
+  const { t } = useI18n();
+  const { profileLoaded, user, profile, refreshProfile } = useAuth();
   const [error, setError] = useState(null);
   const hasHandledRef = useRef(false);
   const hydrationDoneRef = useRef(false);
@@ -110,27 +113,23 @@ export default function AuthCallback() {
     if (!hydrationDoneRef.current) return;
     if (!profileLoaded || !user || hasHandledRef.current) return;
     hasHandledRef.current = true;
-    navigate('/athlete/dashboard', { replace: true });
-  }, [hydrationDone, profileLoaded, user, navigate]);
-
-  if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0A0A0A]">
-        <div className="text-center">
-          <p className="text-red-500 mb-2">Error al procesar el inicio de sesión</p>
-          <p className="text-sm text-gray-500">{error}</p>
-          <p className="text-sm text-gray-400 mt-2">Redirigiendo al login...</p>
-        </div>
-      </div>
-    );
-  }
+    navigate(postAuthPath(profile?.athlete?.onboarding_completed), { replace: true });
+  }, [hydrationDone, profileLoaded, user, profile, navigate]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-[#0A0A0A]">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin" />
-        <p className="text-sm text-gray-500 dark:text-gray-400">Completando tu registro...</p>
-      </div>
-    </div>
+    <main className="flex min-h-dvh items-center justify-center bg-mist px-4 text-ink">
+      {error ? (
+        <div role="alert" className="flex w-full max-w-md flex-col gap-2 rounded-panel bg-paper p-6 text-center shadow-scene">
+          <p className="text-lg font-bold">{t('auth.callbackErrorTitle')}</p>
+          <p className="text-sm text-ink-soft">{error}</p>
+          <p className="text-sm text-ink-muted">{t('auth.callbackRedirect')}</p>
+        </div>
+      ) : (
+        <div role="status" className="flex flex-col items-center gap-3">
+          <span aria-hidden="true" className="size-8 animate-spin rounded-full border-2 border-line border-t-accent-strong" />
+          <p className="text-sm text-ink-soft">{t('auth.callbackLoading')}</p>
+        </div>
+      )}
+    </main>
   );
 }

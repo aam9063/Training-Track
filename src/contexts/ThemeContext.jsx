@@ -4,15 +4,16 @@ const ThemeContext = createContext(undefined);
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    // Check localStorage for saved theme preference
+    // Light is the default; dark is used only when the athlete chose it.
     const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    return savedTheme || (prefersDark ? 'dark' : 'light');
+    return savedTheme === 'dark' ? 'dark' : 'light';
   });
 
   useEffect(() => {
     // Update document class and localStorage when theme changes
     const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#000000' : '#F3F5F1');
 
     // Remove both classes first
     root.classList.remove('light', 'dark');

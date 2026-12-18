@@ -18,7 +18,7 @@ export default function TermsConditions() {
   });
 
   return (
-    <div className="min-h-screen bg-canvas pb-6">
+    <div className="min-h-screen bg-mist pb-6 pt-3">
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10">
         <h1 className="text-2xl font-semibold tracking-tight text-ink">Términos y condiciones</h1>

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
-import { FiDownload, FiShare, FiX } from 'react-icons/fi'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useI18n } from '../../shared/i18n'
 import { Button } from '../../shared/ui'
 import { isIosDevice, isStandalone } from './environment'
+import { IosInstallSteps } from './InstallSteps'
 
 interface InstallEvent extends Event {
   prompt(): Promise<void>
@@ -18,13 +19,23 @@ function wasDismissed(): boolean {
   }
 }
 
+/** The sheet belongs to the app: never over the public pages or the onboarding (it has its own install step). */
+function isAppRoute(pathname: string): boolean {
+  return pathname.startsWith('/athlete') && !pathname.startsWith('/athlete/welcome')
+}
+
 /**
- * Install prompt for the PWA. Android/Chrome gets the native install button through
- * `beforeinstallprompt`; iOS Safari has no install prompt, so it explains Share -> Add to Home
- * Screen. Hidden when already installed as a standalone app or dismissed.
+ * Install sheet for the PWA (design mobile 4). iOS Safari has no install prompt, so a bottom
+ * sheet explains Compartir → Añadir a pantalla de inicio; Android/Chrome gets the native prompt
+ * through `beforeinstallprompt` in the same sheet. Hidden when running standalone or once
+ * dismissed (localStorage).
  */
 export default function InstallPrompt() {
   const { t } = useI18n()
+  const { pathname } = useLocation()
+  const titleId = useId()
+  const subtitleId = useId()
+  const primaryRef = useRef<HTMLButtonElement>(null)
   const [installEvent, setInstallEvent] = useState<InstallEvent | null>(null)
   const [dismissed, setDismissed] = useState<boolean>(() => wasDismissed())
   const [ios] = useState<boolean>(() => isIosDevice())
@@ -39,35 +50,59 @@ export default function InstallPrompt() {
     return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [])
 
-  if (standalone || dismissed) return null
   const showIos = ios && !installEvent
-  if (!installEvent && !showIos) return null
+  const open = !standalone && !dismissed && isAppRoute(pathname) && (showIos || installEvent !== null)
 
-  const dismiss = () => {
+  const dismiss = useCallback(() => {
     setDismissed(true)
     try {
       window.localStorage.setItem(DISMISS_KEY, '1')
     } catch {
       // storage unavailable: hidden for this session only
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    primaryRef.current?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') dismiss()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open, dismiss])
+
+  if (!open) return null
 
   return (
-    <aside
-      aria-label={t('install.title')}
-      className="fixed inset-x-3 bottom-[calc(88px+env(safe-area-inset-bottom))] z-50 flex items-start gap-3 rounded-panel bg-paper p-4 shadow-overlay lg:left-auto lg:right-4 lg:w-80"
-    >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent-surface text-accent-strong">
-        {showIos ? <FiShare className="size-5" aria-hidden /> : <FiDownload className="size-5" aria-hidden />}
-      </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <p className="text-sm font-semibold text-ink">{t('install.title')}</p>
-        <p className="text-xs leading-relaxed text-ink-soft">{showIos ? t('install.iosText') : t('install.androidText')}</p>
-        {installEvent ? (
-          <div>
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
+      <div data-testid="install-overlay" aria-hidden="true" className="absolute inset-0 bg-overlay" onClick={dismiss} />
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={subtitleId}
+        className="relative flex w-full flex-col gap-5 rounded-t-panel bg-raised px-6 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3 shadow-overlay sm:max-w-md sm:rounded-panel sm:pb-6"
+      >
+        <span aria-hidden="true" className="mx-auto h-1.5 w-10 rounded-full bg-line-strong sm:hidden" />
+        <div className="flex flex-col gap-2">
+          <h2 id={titleId} className="text-3xl font-extrabold leading-tight tracking-tight text-ink">
+            {showIos ? t('install.iosTitle') : t('install.androidTitle')}
+          </h2>
+          <p id={subtitleId} className="text-base leading-relaxed text-ink-soft">
+            {t('install.subtitle')}
+          </p>
+        </div>
+        {showIos ? <IosInstallSteps /> : null}
+        <div className="grid grid-cols-2 gap-3">
+          <Button variant="outline" size="lg" onClick={dismiss}>
+            {t('install.notNow')}
+          </Button>
+          {installEvent ? (
             <Button
+              ref={primaryRef}
               variant="primary"
-              size="sm"
+              size="lg"
               onClick={() => {
                 void installEvent.prompt()
                 dismiss()
@@ -75,17 +110,13 @@ export default function InstallPrompt() {
             >
               {t('install.install')}
             </Button>
-          </div>
-        ) : null}
-      </div>
-      <button
-        type="button"
-        onClick={dismiss}
-        aria-label={t('install.close')}
-        className="rounded-control p-1.5 text-ink-muted hover:bg-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
-        <FiX className="size-4" aria-hidden />
-      </button>
-    </aside>
+          ) : (
+            <Button ref={primaryRef} variant="primary" size="lg" onClick={dismiss}>
+              {t('install.gotIt')}
+            </Button>
+          )}
+        </div>
+      </section>
+    </div>
   )
 }

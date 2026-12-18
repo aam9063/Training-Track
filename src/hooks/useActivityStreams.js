@@ -1,19 +1,16 @@
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { fetchStreamsForActivity } from '../services/stravaSyncService';
+import { stravaCacheCutoff } from '../services/stravaCacheService';
+
+const STREAM_COLUMNS = 'time_s, distance_m, heartrate, cadence, velocity_mps, altitude_m, fetched_at';
 
 /**
- * Hook to load Strava activity streams (HR, pace, altitude, cadence, temp…)
- * from `strava_activity_streams`. If no row exists and the caller passes
- * their own `athleteId`, the hook will try to trigger the
- * `strava-fetch-streams` edge function once to backfill the cache, then
- * re-query.
+ * Loads the streams of a cached Strava activity from `activity_streams` (only when fetched in the
+ * last 7 days). When missing and `canBackfill` is set, asks the server to fetch them once, then
+ * re-reads.
  *
- * @param {string|null} activityId - Internal UUID from `strava_activities.id`
- *   (NOT the Strava bigint `strava_id`). This value is used both to query
- *   `strava_activity_streams.activity_id` (uuid FK) and as the payload for
- *   the `strava-fetch-streams` edge function, which resolves the real
- *   Strava id internally.
+ * @param {string|null} activityId - `activities.id` (uuid), not the Strava id
  * @param {{ athleteId?: string, canBackfill?: boolean }} [opts]
  * @returns {{streams:Object|null, loading:boolean, error:Object|null, refetch:Function}}
  */
@@ -41,35 +38,30 @@ export default function useActivityStreams(activityId, opts = {}) {
       setError(null);
       setStreams(null);
 
-      const selectCols =
-        'time, distance, velocity_smooth, heartrate, cadence, altitude, grade_smooth, temp, moving';
-
       const queryStream = async () => {
         const { data, error: qErr } = await supabase
-          .from('strava_activity_streams')
-          .select(selectCols)
+          .from('activity_streams')
+          .select(STREAM_COLUMNS)
           .eq('activity_id', activityId)
+          .gte('fetched_at', stravaCacheCutoff())
           .maybeSingle();
         return { data, error: qErr };
       };
 
-      // 1. First read
       let { data, error: qErr } = await queryStream();
       if (cancelled) return;
 
-      // 2. Backfill if no row found
       if (!qErr && !data && canBackfill && athleteId) {
         const { error: fetchErr } = await fetchStreamsForActivity(activityId);
         if (cancelled) return;
         if (fetchErr) {
           setLoading(false);
           setError({
-            code: fetchErr.code === 'unauthenticated' ? 'unauthorized' : 'no_streams',
+            code: fetchErr.code === 'reauth_required' ? 'unauthorized' : 'no_streams',
             message: fetchErr.message || 'No se pudieron cargar los streams',
           });
           return;
         }
-        // 3. Re-query after backfill
         ({ data, error: qErr } = await queryStream());
         if (cancelled) return;
       }
@@ -89,15 +81,15 @@ export default function useActivityStreams(activityId, opts = {}) {
       const toArr = (v) => (Array.isArray(v) ? v : null);
 
       setStreams({
-        time: toArr(data.time),
-        distance: toArr(data.distance),
+        time: toArr(data.time_s),
+        distance: toArr(data.distance_m),
         heartrate: toArr(data.heartrate),
         cadence: toArr(data.cadence),
-        altitude: toArr(data.altitude),
-        velocity_smooth: toArr(data.velocity_smooth),
-        grade_smooth: toArr(data.grade_smooth),
-        temp: toArr(data.temp),
-        moving: toArr(data.moving),
+        altitude: toArr(data.altitude_m),
+        velocity_smooth: toArr(data.velocity_mps),
+        grade_smooth: null,
+        temp: null,
+        moving: null,
       });
       setLoading(false);
       setError(null);

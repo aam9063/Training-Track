@@ -12,22 +12,20 @@ import {
 } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
 import {
-  getStravaAuthUrl,
+  startStravaConnect,
   exchangeStravaCode,
-  isStravaConnected,
-  getStoredAthlete,
   disconnectStrava,
-  loadStravaTokens,
-  getStravaAthlete,
+  getStravaConnection,
 } from '../../services/stravaService';
-import { supabase } from '../../lib/supabase';
 import { getCachedActivityCount, getLastSync } from '../../services/stravaCacheService';
-import { fullHistoricalSync, syncActivityDetails } from '../../services/stravaSyncService';
+import { fullHistoricalSync } from '../../services/stravaSyncService';
+
+const STRAVA_CALLBACK_KEY = 'strava_oauth_callback';
 
 const Devices = () => {
   const { profile } = useAuth();
   const [stravaConnected, setStravaConnected] = useState(false);
-  const [stravaAthlete, setStravaAthlete] = useState(null);
+  const [stravaNeedsReconnect, setStravaNeedsReconnect] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [syncing, setSyncing] = useState(false);
@@ -39,13 +37,9 @@ const Devices = () => {
   const checkStravaConnection = useCallback(async () => {
     if (!profile?.id) return;
     setLoading(true);
-    const { connected: dbConnected } = await loadStravaTokens(profile.id);
-    const connected = dbConnected || isStravaConnected();
+    const { connected, status } = await getStravaConnection(profile.id);
     setStravaConnected(connected);
-    if (connected) {
-      const athlete = getStoredAthlete();
-      setStravaAthlete(athlete);
-    }
+    setStravaNeedsReconnect(status === 'expired');
     setLoading(false);
   }, [profile?.id]);
 
@@ -56,57 +50,43 @@ const Devices = () => {
     }
   }, [stravaConnected, profile?.id]);
 
-  // Lazy backfill: ensure strava_athlete_id is set in devices table
-  useEffect(() => {
-    if (!stravaConnected || !profile?.id) return;
-    (async () => {
-      try {
-        const { data: device, error: deviceErr } = await supabase
-          .from('devices')
-          .select('strava_athlete_id')
-          .eq('athlete_id', profile.id)
-          .eq('device_type', 'strava')
-          .maybeSingle();
-        if (deviceErr || !device) return;
-        if (!device.strava_athlete_id) {
-          const { data: athlete } = await getStravaAthlete();
-          if (athlete?.id) {
-            const { error: updateErr } = await supabase
-              .from('devices')
-              .update({ strava_athlete_id: athlete.id })
-              .eq('athlete_id', profile.id)
-              .eq('device_type', 'strava');
-            if (updateErr) return; // Non-critical backfill — silent fail ok
-          }
-        }
-      } catch { /* silenced */
-        // Backfill is non-critical — silently ignore
-      }
-    })();
-  }, [stravaConnected, profile?.id]);
-
-  const handleStravaCallback = useCallback(async (code) => {
+  const handleStravaCallback = useCallback(async (callback) => {
     setLoading(true);
     setError(null);
-    const { data, error: callbackError } = await exchangeStravaCode(code, profile?.id);
+    const { error: callbackError } = await exchangeStravaCode(callback);
     if (callbackError) {
-      setError(callbackError.isLimitError ? callbackError.userMessage : 'Error al conectar con Strava. Inténtalo de nuevo.');
+      const message = callbackError.isLimitError
+        ? callbackError.userMessage
+        : callbackError.code === 'scope_missing'
+          ? 'Para mostrar tus actividades necesitamos permiso de lectura de actividades en Strava.'
+          : 'Error al conectar con Strava. Inténtalo de nuevo.';
+      setError(message);
       setLoading(false);
       return;
     }
     setStravaConnected(true);
-    setStravaAthlete(data.athlete);
+    setStravaNeedsReconnect(false);
     setLoading(false);
-  }, [profile?.id]);
+  }, []);
 
-  const handleConnectStrava = () => {
-    window.location.href = getStravaAuthUrl();
+  const handleConnectStrava = async () => {
+    setError(null);
+    const { url, error: startError } = await startStravaConnect();
+    if (startError || !url) {
+      setError('No se pudo iniciar la conexión con Strava. Inténtalo de nuevo.');
+      return;
+    }
+    window.location.assign(url);
   };
 
   const handleDisconnectStrava = async () => {
-    await disconnectStrava(profile?.id);
+    const { error: disconnectError } = await disconnectStrava();
+    if (disconnectError) {
+      setError('No se pudo desvincular Strava. Inténtalo de nuevo.');
+      return;
+    }
     setStravaConnected(false);
-    setStravaAthlete(null);
+    setStravaNeedsReconnect(false);
     setCachedCount(null);
     setLastSyncDate(null);
   };
@@ -119,15 +99,8 @@ const Devices = () => {
     try {
       const { totalSynced } = await fullHistoricalSync(
         profile.id,
-        ({ total, waiting }) => {
-          if (waiting) setSyncProgress('Esperando límite de API de Strava...');
-          else setSyncProgress(`Sincronizadas ${total} actividades...`);
-        }
+        ({ total }) => setSyncProgress(`Sincronizadas ${total} actividades...`)
       );
-      setSyncProgress('Obteniendo marcas personales...');
-      await syncActivityDetails(profile.id, 50, ({ fetched, total }) => {
-        setSyncProgress(`Procesando detalles: ${fetched}/${total}...`);
-      });
       const count = await getCachedActivityCount(profile.id);
       setCachedCount(count);
       setLastSyncDate(new Date().toISOString());
@@ -140,12 +113,18 @@ const Devices = () => {
     }
   };
 
-  // On mount: capture OAuth code from URL and save to sessionStorage
+  // On mount: capture Strava's redirect (?code&state&scope or ?error) and keep it until the profile is ready
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get('code');
-    if (code) {
-      sessionStorage.setItem('strava_oauth_code', code);
+    const denied = params.get('error');
+    if (code || denied) {
+      sessionStorage.setItem(STRAVA_CALLBACK_KEY, JSON.stringify({
+        code,
+        state: params.get('state'),
+        scope: params.get('scope'),
+        denied,
+      }));
       window.history.replaceState({}, '', window.location.pathname);
     }
   }, []);
@@ -156,11 +135,20 @@ const Devices = () => {
       return;
     }
 
-    const code = sessionStorage.getItem('strava_oauth_code');
-    if (code) {
-      sessionStorage.removeItem('strava_oauth_code');
-      handleStravaCallback(code);
+    const saved = sessionStorage.getItem(STRAVA_CALLBACK_KEY);
+    sessionStorage.removeItem(STRAVA_CALLBACK_KEY);
+    let callback = null;
+    try {
+      callback = saved ? JSON.parse(saved) : null;
+    } catch {
+      callback = null;
+    }
+    if (callback?.code && callback.state) {
+      handleStravaCallback({ code: callback.code, state: callback.state, scope: callback.scope });
     } else {
+      if (callback?.denied) {
+        setError('Has cancelado la conexión con Strava.');
+      }
       checkStravaConnection();
     }
   }, [profile?.id, handleStravaCallback, checkStravaConnection]);
@@ -237,9 +225,9 @@ const Devices = () => {
               )}
             </div>
             <p className="text-xs text-ath-text-muted mt-0.5 truncate">
-              {stravaConnected && stravaAthlete
-                ? `${stravaAthlete.firstname} ${stravaAthlete.lastname}`
-                : 'Sincroniza tus actividades de running y ciclismo'}
+              {stravaNeedsReconnect
+                ? 'La conexión ha caducado: desvincula y vuelve a conectar'
+                : 'Solo visualización: lista y mapa de tus actividades'}
             </p>
           </div>
 
@@ -269,7 +257,7 @@ const Devices = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-ath-text-secondary">
-                  Histórico sincronizado
+                  Actividades de los últimos 90 días (se guardan 7 días)
                 </p>
                 <p className="text-xs text-ath-text-muted mt-0.5">
                   {cachedCount !== null ? (
@@ -390,7 +378,7 @@ const Devices = () => {
       <div className="mt-6 flex items-start gap-3 p-4 bg-ath-accent/5 dark:bg-ath-accent/10 rounded-xl border border-ath-accent/10 dark:border-ath-accent/20">
         <FiZap className="w-4 h-4 text-ath-accent-text flex-shrink-0 mt-0.5" />
         <p className="text-xs text-ath-text-secondary leading-relaxed">
-          Las actividades sincronizadas desde Strava se vinculan automáticamente con tus sesiones de entrenamiento y se muestran en <span className="font-medium text-ath-text-primary">Mis Entrenamientos</span>.
+          Las actividades de Strava solo se muestran (lista y mapa) y se borran a los 7 días. No se usan para el análisis ni la IA: conecta <span className="font-medium text-ath-text-primary">intervals.icu</span> para eso. Al desvincular Strava se borran tus datos de Strava.
         </p>
       </div>
     </div>

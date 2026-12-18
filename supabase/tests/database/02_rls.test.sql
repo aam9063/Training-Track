@@ -26,8 +26,8 @@ insert into public.chat_threads (id, athlete_id, title) values ('d0aa0000-0000-4
 insert into public.chat_messages (thread_id, athlete_id, role, content) values ('d0aa0000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'user', 'hola Ana');
 insert into public.analyses (athlete_id, activity_id, kind, narrative) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a0aa0000-0000-4000-8000-000000000001', 'activity', 'ok Ana');
 insert into public.ai_usage (athlete_id, feature, count) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'chat', 1);
-insert into public.activities (id, athlete_id, provider, provider_activity_id, source, sport, name, started_at, polyline)
-values ('a5aa0000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'strava', 's-1', 'strava_display', 'running', 'Strava run Ana', now(), 'abc');
+insert into public.activities (id, athlete_id, provider, provider_activity_id, source, sport, name, started_at, polyline, fetched_at)
+values ('a5aa0000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'strava', 's-1', 'strava_display', 'running', 'Strava run Ana', now(), 'abc', now());
 insert into public.activity_streams (activity_id, athlete_id, time_s) values ('a5aa0000-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '{0,1}');
 
 insert into public.connections (id, athlete_id, provider, external_user_id) values ('c0bb0000-0000-4000-8000-000000000001', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'intervals_icu', 'ext-Bea');

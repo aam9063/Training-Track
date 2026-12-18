@@ -31,7 +31,7 @@ function ArticleCard({ article, index }) {
     >
       <Link
         to={`/blog/${article.slug}`}
-        className="group block bg-white dark:bg-[#141414] rounded-2xl shadow-lg hover:shadow-xl overflow-hidden transition-all duration-300 hover:-translate-y-1"
+        className="group block bg-paper rounded-panel shadow-scene overflow-hidden transition-colors"
       >
         {/* Image */}
         <div className="relative aspect-video overflow-hidden">
@@ -42,22 +42,22 @@ function ArticleCard({ article, index }) {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
           {/* Category badge */}
-          <span className="absolute top-4 left-4 px-3 py-1 bg-sky-600 text-white text-xs font-semibold rounded-full">
+          <span className="absolute top-4 left-4 px-3 py-1 bg-accent-strong text-on-accent text-xs font-semibold rounded-full">
             {article.category}
           </span>
         </div>
 
         {/* Content */}
         <div className="p-6">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-3 line-clamp-2 group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+          <h2 className="text-xl font-bold text-ink mb-3 line-clamp-2 group-hover:text-accent-strong transition-colors">
             {article.title}
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-4 line-clamp-3">
+          <p className="text-ink-soft text-sm leading-relaxed mb-4 line-clamp-3">
             {article.excerpt}
           </p>
 
           {/* Meta */}
-          <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+          <div className="flex items-center justify-between text-xs text-ink-muted">
             <div className="flex items-center gap-4">
               <span className="flex items-center gap-1">
                 <HiCalendar className="w-3.5 h-3.5" />
@@ -68,7 +68,7 @@ function ArticleCard({ article, index }) {
                 {article.readTime}
               </span>
             </div>
-            <span className="flex items-center gap-1 text-sky-600 dark:text-sky-400 font-medium group-hover:gap-2 transition-all">
+            <span className="flex items-center gap-1 text-accent-strong font-medium group-hover:gap-2 transition-all">
               Leer más <HiArrowRight className="w-3.5 h-3.5" />
             </span>
           </div>
@@ -99,7 +99,7 @@ export default function Blog() {
   });
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0A0A0A]">
+    <div className="min-h-screen bg-mist pt-3">
       <SiteHeader />
 
       {/* Hero */}
@@ -117,7 +117,7 @@ export default function Blog() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="inline-block px-4 py-1.5 bg-sky-600/20 text-sky-300 rounded-full text-sm font-medium mb-4 border border-sky-500/30"
+            className="inline-block px-4 py-1.5 bg-accent-surface text-accent-strong rounded-full text-sm font-medium mb-4"
           >
             Nuestro Blog
           </motion.span>
@@ -147,7 +147,7 @@ export default function Blog() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="text-3xl font-bold text-gray-900 dark:text-white mb-12"
+          className="text-3xl font-bold text-ink mb-12"
         >
           Últimos artículos
         </motion.h2>
@@ -161,7 +161,7 @@ export default function Blog() {
         {/* Empty state */}
         {blogArticles.length === 0 && (
           <div className="text-center py-20">
-            <p className="text-gray-500 dark:text-gray-400 text-lg">
+            <p className="text-ink-muted text-lg">
               Próximamente publicaremos nuestros primeros artículos. ¡Mantente atento!
             </p>
           </div>

@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { showSuccess } from '../lib/toast';
+import { postAuthPath } from '../features/auth';
 
 const registerSchema = z.object({
   firstName: z.string().min(1, 'El nombre es requerido'),
@@ -81,7 +82,7 @@ export default function useRegisterForm() {
         await refreshProfile(userId);
 
         showSuccess('¡Bienvenido! Tu cuenta está lista.');
-        navigate('/athlete/dashboard', { replace: true });
+        navigate(postAuthPath(undefined, { justSignedUp: true }), { replace: true });
         return;
       }
 

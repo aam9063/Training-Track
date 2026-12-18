@@ -1,37 +1,21 @@
-import { FiHome, FiActivity, FiCalendar, FiBarChart2, FiMessageSquare, FiClipboard, FiMessageCircle } from 'react-icons/fi';
-import { useNotifications } from '../../contexts/NotificationContext';
-import { useAuth } from '../../contexts/AuthContext';
+import { FiCalendar, FiMessageCircle, FiUser } from 'react-icons/fi';
+import { useI18n } from '../../shared/i18n';
 import { AppBottomBar } from '../../shared/ui';
 
-const chatTab = { to: '/athlete/chat', icon: FiMessageCircle, label: 'Chat' };
+/** Chat, Calendario, Perfil: the same three tabs as the desktop rail (AthleteSidebar). */
+function useAthleteTabs() {
+  const { t } = useI18n();
+  return [
+    { to: '/athlete/chat', icon: FiMessageCircle, label: t('nav.chat') },
+    { to: '/athlete/calendar', icon: FiCalendar, label: t('nav.calendar') },
+    { to: '/athlete/profile', icon: FiUser, label: t('nav.profile') },
+  ];
+}
 
-const coachedTabs = [
-  chatTab,
-  { to: '/athlete/dashboard', icon: FiHome, label: 'Inicio', end: true },
-  { to: '/athlete/training', icon: FiActivity, label: 'Entrenos' },
-  { to: '/athlete/calendar', icon: FiCalendar, label: 'Calendario' },
-  { to: '/athlete/metrics', icon: FiBarChart2, label: 'Métricas' },
-  { to: '/athlete/messages', icon: FiMessageSquare, label: 'Mensajes' },
-];
-
-const independentTabs = [
-  chatTab,
-  { to: '/athlete/dashboard', icon: FiHome, label: 'Inicio', end: true },
-  { to: '/athlete/my-plan', icon: FiClipboard, label: 'Mi plan' },
-  { to: '/athlete/metrics', icon: FiBarChart2, label: 'Métricas' },
-  { to: '/athlete/calendar', icon: FiCalendar, label: 'Calendario' },
-];
-
-/** Mobile floating bottom tab bar of the athlete app (icon + label, accent tile when active). */
+/** Mobile floating bottom tab bar of the athlete app. */
 const AthleteBottomNav = () => {
-  const { unreadMessages } = useNotifications();
-  const { isIndependent } = useAuth();
-
-  const tabs = isIndependent
-    ? independentTabs
-    : coachedTabs.map((tab) => (tab.to === '/athlete/messages' ? { ...tab, badge: unreadMessages } : tab));
-
-  return <AppBottomBar items={tabs} />;
+  const { t } = useI18n();
+  return <AppBottomBar items={useAthleteTabs()} label={t('nav.label')} />;
 };
 
 export default AthleteBottomNav;

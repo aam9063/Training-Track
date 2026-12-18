@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
+import { resolvePostAuthPath } from '../features/auth';
 
 const loginSchema = z.object({
   email: z
@@ -51,7 +52,7 @@ export default function useLoginForm() {
 
       if (result.error) throw result.error;
 
-      const redirectPath = '/athlete/dashboard';
+      const redirectPath = await resolvePostAuthPath(supabase, result.data?.user?.id);
 
       setTimeout(() => {
         window.location.replace(redirectPath);

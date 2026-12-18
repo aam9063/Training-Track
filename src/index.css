@@ -4,60 +4,77 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * ── TrainingTrack design tokens ("evergreen field notebook") ──
+ * ── TrainingTrack design tokens, rebrand v2 (docs/design/rebrand.md) ──
  * Single source of truth. Light values live in @theme; `.dark` below
- * overrides the same custom properties. Every colour is OKLCH, derived from
- * the athlete green (#438474 / #2D6B55 / #E8F5EF; dark #5BBF9E / #1B3B30);
- * neutrals are tinted towards that green, never pure gray or black.
- * Utilities: bg-canvas, bg-paper, bg-surface, bg-raised, bg-sunken,
- * text-ink, text-ink-soft, text-ink-muted, border-line, border-line-strong,
- * bg-accent, text-accent-strong, bg-accent-surface, text-on-accent,
- * bg-danger, text-danger, bg-danger-surface, rounded-panel, rounded-nav,
- * rounded-control, shadow-scene, shadow-overlay, font-sans, num.
+ * overrides the same custom properties.
+ * Surfaces: bg-canvas (desktop app background), bg-mist (mobile and public
+ * page background), bg-paper / bg-surface / bg-raised (white cards, rail,
+ * bars, sheets), bg-sunken (insets, wells).
+ * Ink: text-ink, text-ink-soft, text-ink-muted. Lines: border-line, border-line-strong.
+ * Brand: bg-forest + text-on-forest (dark bands, user bubbles),
+ * bg-accent-strong + text-on-accent (primary buttons, links, done sessions),
+ * bg-accent (graphics), bg-accent-surface (mint tiles, active nav),
+ * bg-terracotta + text-on-terracotta (hero CTA, missed state, destructive links),
+ * bg-overlay (dimmed screen behind sheets).
+ * Radius: rounded-panel 24, rounded-nav 18, rounded-tile 16, rounded-control 12.
+ * Elevation: shadow-scene, shadow-overlay. Numbers: `num`.
  */
 @theme {
   /* Surfaces */
-  --color-canvas: oklch(93.7% 0.009 150.7);          /* #E6ECE7 desktop app background */
-  --color-paper: oklch(96.8% 0.006 128.5);           /* #F3F5F1 mobile background */
-  --color-surface: oklch(99% 0.003 128.5);           /* #FBFCFA cards, rail, bars */
-  --color-raised: oklch(100% 0 0);                   /* #FFFFFF menus, popovers */
-  --color-sunken: oklch(95.1% 0.007 145.5);          /* #ECF0EC insets, hover wells */
+  --color-canvas: #E9EFEA;          /* desktop app background, gap around floating cards */
+  --color-mist: #F3F5F1;            /* mobile and public page background */
+  --color-paper: #FFFFFF;           /* cards */
+  --color-surface: #FFFFFF;         /* rail, bars, panels */
+  --color-raised: #FFFFFF;          /* menus, popovers, sheets */
+  --color-sunken: #F0F3F1;          /* insets, wells, hover */
 
   /* Ink */
-  --color-ink: oklch(22.9% 0.022 170);               /* #12201B forest ink */
-  --color-ink-soft: oklch(40.4% 0.023 166.8);        /* #3D4D46 secondary text (8.1:1 on paper) */
-  --color-ink-muted: oklch(50.9% 0.022 167.2);       /* #5A6A63 meta text (5.2:1 on paper) */
+  --color-forest: #12201B;          /* dark bands, user bubbles, selected tiles */
+  --color-on-forest: #FFFFFF;
+  --color-ink: #12201B;
+  --color-ink-soft: #5A6B62;
+  --color-ink-muted: #627269;       /* meta text (4.6:1 on mist); the brief's #8A9A92 is 2.9:1 */
 
   /* Lines */
-  --color-line: oklch(90.9% 0.011 149.8);            /* #DCE3DD */
-  --color-line-strong: oklch(83.9% 0.015 155.5);     /* #C3CDC6 */
+  --color-line: #E2E8E3;
+  --color-line-strong: #C8D3CC;
 
-  /* Accent (one family) */
-  --color-accent: oklch(56.5% 0.072 175.6);          /* #438474 graphics, icons, rings */
-  --color-accent-strong: oklch(48% 0.074 167.2);     /* #2D6B55 text + buttons (6.1:1 on surface) */
-  --color-accent-hover: oklch(42.2% 0.065 167);      /* #245946 */
-  --color-accent-surface: oklch(95.9% 0.016 166.7);  /* #E8F5EF tinted tile */
-  --color-on-accent: oklch(100% 0 0);                /* #FFFFFF */
+  /* Green accent */
+  --color-accent: #3F8A6E;          /* graphics, icons, rings */
+  --color-accent-strong: #2D6B55;   /* primary buttons, links, done sessions */
+  --color-accent-hover: #255B48;
+  --color-accent-surface: #E3F1EA;  /* mint tile */
+  --color-on-accent: #FFFFFF;
+
+  /* Terracotta accent */
+  --color-terracotta: #C24E2F;
+  --color-terracotta-hover: #A8432A;
+  --color-terracotta-surface: #F7E6E0;
+  --color-on-terracotta: #FFFFFF;
 
   /* Status */
-  --color-danger: oklch(50.1% 0.178 28.7);           /* #B3261E (6.3:1 on surface) */
-  --color-danger-surface: oklch(95% 0.019 25.6);     /* #FBEAE8 */
-  --color-on-danger: oklch(100% 0 0);
+  --color-danger: #C24E2F;
+  --color-danger-surface: #F7E6E0;
+  --color-on-danger: #FFFFFF;
+
+  /* Scrim behind sheets and dialogs */
+  --color-overlay: rgb(18 32 27 / 0.45);
 
   /* Typography: one family, Archivo variable (wght 100-900, wdth 62-125) */
   --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Archivo", ui-sans-serif, system-ui, sans-serif;
 
   /* Radius */
-  --radius-panel: 24px;    /* panels, rail, bars (22-26) */
-  --radius-nav: 18px;      /* nav items (18-20) */
-  --radius-control: 14px;  /* inputs, buttons (14-16) */
+  --radius-panel: 24px;    /* panels, cards, rail, sheets */
+  --radius-nav: 18px;      /* nav items */
+  --radius-tile: 16px;     /* inner tiles, active nav tile, calendar cells */
+  --radius-control: 12px;  /* inputs, buttons */
 
   /* Elevation: declared once. Floating surfaces carry it and no border. */
   --shadow-scene: 0 6px 24px var(--scene-shadow-color);
   --shadow-overlay: 0 16px 48px var(--overlay-shadow-color);
 
-  /* ── Tailwind v3 compatibility for legacy screens (removed when T8-T14 rebuild them) ── */
+  /* ── Tailwind v3 compatibility for legacy screens (removed when T19 deletes them) ── */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --radius-sm: 0.125rem;
   --blur-sm: 4px;
@@ -71,28 +88,38 @@
 }
 
 .dark {
-  --color-canvas: oklch(16.6% 0.01 172.6);           /* #0A100E */
-  --color-paper: oklch(18.8% 0.011 175.7);           /* #0E1513 */
-  --color-surface: oklch(22.8% 0.016 168.4);         /* #151F1B */
-  --color-raised: oklch(26.4% 0.019 167.4);          /* #1C2823 */
-  --color-sunken: oklch(16.6% 0.01 172.6);           /* #0A100E */
+  --color-canvas: #0E1714;
+  --color-mist: #0E1714;
+  --color-paper: #15201C;
+  --color-surface: #15201C;
+  --color-raised: #1B2924;
+  --color-sunken: #101A16;
 
-  --color-ink: oklch(94.3% 0.009 161.3);             /* #E7EEEA */
-  --color-ink-soft: oklch(76.9% 0.019 166.2);        /* #A9B8B1 */
-  --color-ink-muted: oklch(63.8% 0.022 168.9);       /* #7F9089 (5.0:1 on surface) */
+  --color-forest: #22332C;
+  --color-on-forest: #EEF3F0;
+  --color-ink: #EEF3F0;
+  --color-ink-soft: #B7C4BD;
+  --color-ink-muted: #8A9A92;
 
-  --color-line: oklch(30.7% 0.02 169.5);             /* #26332E */
-  --color-line-strong: oklch(37% 0.025 167.9);       /* #33443D */
+  --color-line: #24332D;
+  --color-line-strong: #33443D;
 
-  --color-accent: oklch(73.5% 0.107 169.2);          /* #5BBF9E */
-  --color-accent-strong: oklch(73.5% 0.107 169.2);   /* #5BBF9E text + buttons on dark */
-  --color-accent-hover: oklch(68.6% 0.105 168.3);    /* #4DAF8E */
-  --color-accent-surface: oklch(32.4% 0.043 169);    /* #1B3B30 */
-  --color-on-accent: oklch(17.8% 0.02 166);          /* #08140F (8.4:1 on #5BBF9E) */
+  --color-accent: #5BBF9E;
+  --color-accent-strong: #5BBF9E;
+  --color-accent-hover: #4DAF8E;
+  --color-accent-surface: #1B3B30;
+  --color-on-accent: #08140F;
 
-  --color-danger: oklch(73.6% 0.134 26.3);           /* #F2867C */
-  --color-danger-surface: oklch(26.3% 0.051 26.7);   /* #3A1A17 */
-  --color-on-danger: oklch(17.8% 0.02 166);
+  --color-terracotta: #E2876B;
+  --color-terracotta-hover: #D6765A;
+  --color-terracotta-surface: #3A211A;
+  --color-on-terracotta: #1A0D08;
+
+  --color-danger: #E2876B;
+  --color-danger-surface: #3A211A;
+  --color-on-danger: #1A0D08;
+
+  --color-overlay: rgb(0 0 0 / 0.6);
 
   --scene-shadow-color: rgb(0 0 0 / 0.35);
   --overlay-shadow-color: rgb(0 0 0 / 0.5);
@@ -101,11 +128,11 @@
 
 /*
  * Legacy athlete palette (`bg-ath-*`, `text-ath-*`, `border-ath-*` …) mapped onto
- * the new tokens, so existing athlete screens adopt the green system unchanged.
+ * the v2 tokens, so anything still using it stays green.
  * Do not use these names in new code (src/shared, src/features).
  */
 @theme inline {
-  --color-ath-base: var(--color-paper);
+  --color-ath-base: var(--color-mist);
   --color-ath-surface: var(--color-surface);
   --color-ath-elevated: var(--color-raised);
   --color-ath-float: var(--color-raised);
@@ -136,12 +163,12 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--color-line, currentcolor);
   }
 
   input::placeholder,
   textarea::placeholder {
-    color: var(--color-gray-400);
+    color: var(--color-ink-muted);
   }
 
   button:not(:disabled),

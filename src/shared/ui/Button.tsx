@@ -1,40 +1,26 @@
 import { forwardRef } from 'react'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { cx } from './cx'
-
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
-export type ButtonSize = 'sm' | 'md' | 'lg'
+import { buttonClass, type ButtonShape, type ButtonSize, type ButtonVariant } from './buttonClass'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Visual weight. `primary` is the single accent action on a surface. */
+  /** Visual weight. `primary` is the single green action on a surface; `terracotta` is the landing hero CTA. */
   variant?: ButtonVariant
   /** `md` and `lg` keep a 44 px+ touch target. */
   size?: ButtonSize
+  /** `pill` is fully rounded (landing header and CTA band). */
+  shape?: ButtonShape
   /** Shows a spinner, sets `aria-busy` and blocks clicks while keeping the label. */
   loading?: boolean
   /** Optional icon rendered before the label. */
   leadingIcon?: ReactNode
 }
 
-const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-accent-strong text-on-accent hover:bg-accent-hover',
-  secondary: 'bg-accent-surface text-accent-strong hover:bg-sunken',
-  ghost: 'bg-transparent text-ink-soft hover:bg-sunken hover:text-ink',
-  danger: 'bg-danger text-on-danger hover:bg-danger/90',
-}
-
-const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-9 px-3 text-sm',
-  md: 'h-11 px-4 text-sm',
-  lg: 'h-12 px-5 text-base',
-}
-
 /**
- * Button primitive. Token-only styling, rounded-control radius, no shadow.
+ * Button primitive. Token-only styling, rounded-control radius (or pill), no shadow.
  * Defaults to `type="button"` so it never submits a form by accident.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', loading = false, leadingIcon, disabled, className, children, type = 'button', ...rest },
+  { variant = 'primary', size = 'md', shape = 'control', loading = false, leadingIcon, disabled, className, children, type = 'button', ...rest },
   ref,
 ) {
   return (
@@ -43,14 +29,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        variantClasses[variant],
-        sizeClasses[size],
-        className,
-      )}
+      className={buttonClass({ variant, size, shape, className })}
       {...rest}
     >
       {loading ? (

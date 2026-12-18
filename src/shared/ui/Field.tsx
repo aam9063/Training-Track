@@ -13,16 +13,20 @@ interface FieldBaseProps {
   className?: string
 }
 
-type InputFieldProps = FieldBaseProps & { as?: 'input' } & Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>
+type InputFieldProps = FieldBaseProps & {
+  as?: 'input'
+  /** Element rendered inside the input on the right, e.g. a show-password button. */
+  trailing?: ReactNode
+} & Omit<InputHTMLAttributes<HTMLInputElement>, 'className'>
 type TextareaFieldProps = FieldBaseProps & { as: 'textarea' } & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'>
 type SelectFieldProps = FieldBaseProps & { as: 'select'; children: ReactNode } & Omit<SelectHTMLAttributes<HTMLSelectElement>, 'className'>
 
 export type FieldProps = InputFieldProps | TextareaFieldProps | SelectFieldProps
 
 const controlClasses = cx(
-  'w-full rounded-control bg-sunken px-3.5 text-base text-ink placeholder:text-ink-muted',
-  'border border-transparent transition-colors',
-  'focus:border-accent focus:bg-surface focus:outline-none',
+  'w-full rounded-control bg-surface px-3.5 text-base text-ink placeholder:text-ink-muted',
+  'border border-line-strong transition-colors',
+  'focus:border-accent-strong focus:outline-none',
   'disabled:cursor-not-allowed disabled:opacity-60',
   'aria-[invalid=true]:border-danger',
 )
@@ -54,8 +58,16 @@ export function Field(props: FieldProps) {
       </select>
     )
   } else {
-    const { as: _as, label: _l, hint: _h, error: _e, className: _c, ...rest } = props
-    control = <input {...rest} {...a11y} className={cx(controlClasses, 'h-12')} />
+    const { as: _as, label: _l, hint: _h, error: _e, className: _c, trailing, ...rest } = props
+    const input = <input {...rest} {...a11y} className={cx(controlClasses, 'h-12', trailing ? 'pr-12' : null)} />
+    control = trailing ? (
+      <div className="relative">
+        {input}
+        <div className="absolute inset-y-0 right-1 flex items-center">{trailing}</div>
+      </div>
+    ) : (
+      input
+    )
   }
 
   return (

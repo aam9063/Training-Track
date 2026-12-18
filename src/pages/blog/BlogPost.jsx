@@ -51,7 +51,7 @@ function BlogArticle({ article }) {
         url: 'https://trainingtrack.es',
         logo: {
           '@type': 'ImageObject',
-          url: 'https://trainingtrack.es/img/logo.png',
+          url: 'https://trainingtrack.es/img/logo-user.png',
         },
       },
       mainEntityOfPage: {
@@ -62,7 +62,7 @@ function BlogArticle({ article }) {
   });
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0A0A0A]">
+    <div className="min-h-screen bg-mist pt-3">
       <SiteHeader />
 
       {/* Hero */}
@@ -93,7 +93,7 @@ function BlogArticle({ article }) {
             transition={{ duration: 0.6 }}
           >
             {/* Category */}
-            <span className="inline-block px-3 py-1 bg-sky-600 text-white text-xs font-semibold rounded-full mb-4">
+            <span className="inline-block px-3 py-1 bg-accent-strong text-on-accent text-xs font-semibold rounded-full mb-4">
               {article.category}
             </span>
 
@@ -132,7 +132,7 @@ function BlogArticle({ article }) {
           <Suspense
             fallback={
               <div className="flex justify-center py-12">
-                <div className="w-8 h-8 border-4 border-sky-600 border-t-transparent rounded-full animate-spin" />
+                <div className="w-8 h-8 border-4 border-accent-strong border-t-transparent rounded-full animate-spin" />
               </div>
             }
           >
@@ -145,11 +145,11 @@ function BlogArticle({ article }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.4 }}
-          className="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800"
+          className="mt-16 pt-8 border-t border-line"
         >
           <Link
             to="/blog"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-medium transition-all duration-200 hover:shadow-lg"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-accent-strong hover:bg-accent-hover text-on-accent rounded-xl font-medium transition-colors"
           >
             <HiArrowLeft className="w-5 h-5" />
             Volver al blog

@@ -88,41 +88,42 @@
 }
 
 .dark {
-  --color-canvas: #0E1714;
-  --color-mist: #0E1714;
-  --color-paper: #15201C;
-  --color-surface: #15201C;
-  --color-raised: #1B2924;
-  --color-sunken: #101A16;
+  /* Dark mode: pure black background, neutral greys for surfaces, white text, green as the accent. */
+  --color-canvas: #000000;
+  --color-mist: #000000;
+  --color-paper: #0B0B0B;
+  --color-surface: #0B0B0B;
+  --color-raised: #151515;
+  --color-sunken: #121212;
 
-  --color-forest: #22332C;
-  --color-on-forest: #EEF3F0;
-  --color-ink: #EEF3F0;
-  --color-ink-soft: #B7C4BD;
-  --color-ink-muted: #8A9A92;
+  --color-forest: #14392C;
+  --color-on-forest: #FFFFFF;
+  --color-ink: #FFFFFF;
+  --color-ink-soft: #C7C7C7;
+  --color-ink-muted: #8F8F8F;
 
-  --color-line: #24332D;
-  --color-line-strong: #33443D;
+  --color-line: #232323;
+  --color-line-strong: #3A3A3A;
 
   --color-accent: #5BBF9E;
   --color-accent-strong: #5BBF9E;
   --color-accent-hover: #4DAF8E;
-  --color-accent-surface: #1B3B30;
-  --color-on-accent: #08140F;
+  --color-accent-surface: #10241D;
+  --color-on-accent: #06140F;
 
   --color-terracotta: #E2876B;
   --color-terracotta-hover: #D6765A;
-  --color-terracotta-surface: #3A211A;
+  --color-terracotta-surface: #2E1A14;
   --color-on-terracotta: #1A0D08;
 
   --color-danger: #E2876B;
-  --color-danger-surface: #3A211A;
+  --color-danger-surface: #2E1A14;
   --color-on-danger: #1A0D08;
 
-  --color-overlay: rgb(0 0 0 / 0.6);
+  --color-overlay: rgb(0 0 0 / 0.7);
 
-  --scene-shadow-color: rgb(0 0 0 / 0.35);
-  --overlay-shadow-color: rgb(0 0 0 / 0.5);
+  --scene-shadow-color: rgb(0 0 0 / 0.5);
+  --overlay-shadow-color: rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 

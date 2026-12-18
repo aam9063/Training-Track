@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { LocaleProvider } from '../../../shared/i18n'
 import type { CalendarClient } from '../api/calendarClient'
 import type { ActivitySummary, PlannedSession } from '../model/matching'
@@ -75,6 +75,10 @@ function renderScreen(client: CalendarClient, options: { today?: string; initial
     </Suspense>,
   )
 }
+
+beforeEach(() => {
+  window.localStorage.clear()
+})
 
 describe('CalendarScreen', () => {
   it('shows the selected day sessions and completed activity', async () => {

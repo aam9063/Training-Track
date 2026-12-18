@@ -126,10 +126,10 @@ const ExerciseDetailModal = ({
             exit={{ y: 20, scale: 0.98 }}
             transition={{ duration: 0.15 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl bg-white dark:bg-coach-base rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-2xl bg-white dark:bg-ath-base rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[90vh] overflow-y-auto"
           >
             {/* Header */}
-            <div className="sticky top-0 z-10 bg-white dark:bg-coach-base border-b border-slate-200 dark:border-white/10 px-5 py-4 flex items-start justify-between">
+            <div className="sticky top-0 z-10 bg-white dark:bg-ath-base border-b border-slate-200 dark:border-white/10 px-5 py-4 flex items-start justify-between">
               <div className="flex-1 min-w-0">
                 <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                   {exercise.name}
@@ -286,7 +286,7 @@ const ExerciseDetailModal = ({
 
             {/* Footer con acciones */}
             {isCoach && (canEdit || onPickExercise) && (
-              <div className="sticky bottom-0 bg-white dark:bg-coach-base border-t border-slate-200 dark:border-white/10 px-5 py-3 flex items-center justify-between gap-2">
+              <div className="sticky bottom-0 bg-white dark:bg-ath-base border-t border-slate-200 dark:border-white/10 px-5 py-3 flex items-center justify-between gap-2">
                 {canEdit && onEdit ? (
                   <button
                     onClick={() => onEdit(exercise)}

@@ -255,10 +255,10 @@ const ExerciseFormModal = ({
             exit={{ y: 20, scale: 0.98 }}
             transition={{ duration: 0.15 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl bg-white dark:bg-coach-base rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92vh] overflow-y-auto"
+            className="w-full max-w-2xl bg-white dark:bg-ath-base rounded-t-2xl sm:rounded-2xl shadow-xl max-h-[92vh] overflow-y-auto"
           >
             {/* Header */}
-            <div className="sticky top-0 z-10 bg-white dark:bg-coach-base border-b border-slate-200 dark:border-white/10 px-5 py-4 flex items-center justify-between">
+            <div className="sticky top-0 z-10 bg-white dark:bg-ath-base border-b border-slate-200 dark:border-white/10 px-5 py-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                 {isEdit ? 'Editar ejercicio' : 'Nuevo ejercicio'}
               </h2>
@@ -283,7 +283,7 @@ const ExerciseFormModal = ({
                         className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                           kind === k
                             ? 'bg-sky-500 border-sky-500 text-white'
-                            : 'bg-white dark:bg-coach-elevated border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'
+                            : 'bg-white dark:bg-ath-elevated border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         {k === 'running' ? 'Carrera' : 'Gym'}
@@ -300,7 +300,7 @@ const ExerciseFormModal = ({
                   value={draft.name}
                   onChange={(e) => setField('name', e.target.value)}
                   placeholder="Ej. Series 8x400m con recuperación de 90s"
-                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                 />
                 {previewSlug && !isEdit && (
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
@@ -314,7 +314,7 @@ const ExerciseFormModal = ({
                   <select
                     value={draft.category}
                     onChange={(e) => setField('category', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                   >
                     {categories.map((c) => (
                       <option key={c} value={c}>{CATEGORY_LABELS[c] || c}</option>
@@ -325,7 +325,7 @@ const ExerciseFormModal = ({
                   <select
                     value={draft.level}
                     onChange={(e) => setField('level', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                   >
                     {LEVELS.map((l) => (
                       <option key={l} value={l}>{l}</option>
@@ -340,7 +340,7 @@ const ExerciseFormModal = ({
                   onChange={(e) => setField('description', e.target.value)}
                   rows={3}
                   placeholder="Descripción visible para el atleta."
-                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                 />
               </Field>
 
@@ -351,7 +351,7 @@ const ExerciseFormModal = ({
                     value={draft.tagsRaw}
                     onChange={(e) => setField('tagsRaw', e.target.value)}
                     placeholder="umbral, vo2max, neuromuscular"
-                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                   />
                 </Field>
                 <Field label="Zonas del cuerpo (comas)">
@@ -360,7 +360,7 @@ const ExerciseFormModal = ({
                     value={draft.bodyRegionRaw}
                     onChange={(e) => setField('bodyRegionRaw', e.target.value)}
                     placeholder="piernas, core, gluteos"
-                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                   />
                 </Field>
               </div>
@@ -371,7 +371,7 @@ const ExerciseFormModal = ({
                   onChange={(e) => setField('commonErrorsRaw', e.target.value)}
                   rows={3}
                   placeholder={'Salir demasiado rápido\nMal manejo de la respiración'}
-                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                  className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                 />
               </Field>
 
@@ -383,7 +383,7 @@ const ExerciseFormModal = ({
                     min={0}
                     value={draft.default_sets}
                     onChange={(e) => setField('default_sets', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                   />
                 </Field>
                 <Field label="Reps">
@@ -392,7 +392,7 @@ const ExerciseFormModal = ({
                     min={0}
                     value={draft.default_reps}
                     onChange={(e) => setField('default_reps', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                   />
                 </Field>
                 <Field label="Descanso (s)">
@@ -401,7 +401,7 @@ const ExerciseFormModal = ({
                     min={0}
                     value={draft.default_rest_seconds}
                     onChange={(e) => setField('default_rest_seconds', e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                    className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                   />
                 </Field>
               </div>
@@ -416,7 +416,7 @@ const ExerciseFormModal = ({
                         min={0}
                         value={draft.distance_meters}
                         onChange={(e) => setField('distance_meters', e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                       />
                     </Field>
                     <Field label="Duración (s)">
@@ -425,7 +425,7 @@ const ExerciseFormModal = ({
                         min={0}
                         value={draft.duration_seconds}
                         onChange={(e) => setField('duration_seconds', e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                       />
                     </Field>
                   </div>
@@ -435,7 +435,7 @@ const ExerciseFormModal = ({
                       value={draft.pace_description}
                       onChange={(e) => setField('pace_description', e.target.value)}
                       placeholder="Ritmo de 5K"
-                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                     />
                   </Field>
                 </>
@@ -448,7 +448,7 @@ const ExerciseFormModal = ({
                         value={draft.muscle_groupsRaw}
                         onChange={(e) => setField('muscle_groupsRaw', e.target.value)}
                         placeholder="legs, core, glutes"
-                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                       />
                     </Field>
                     <Field label="Material (comas)">
@@ -457,7 +457,7 @@ const ExerciseFormModal = ({
                         value={draft.equipmentRaw}
                         onChange={(e) => setField('equipmentRaw', e.target.value)}
                         placeholder="barbell, bench"
-                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                        className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                       />
                     </Field>
                   </div>
@@ -467,7 +467,7 @@ const ExerciseFormModal = ({
                       value={draft.video_url}
                       onChange={(e) => setField('video_url', e.target.value)}
                       placeholder="https://www.youtube.com/watch?v=…"
-                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                     />
                   </Field>
                   <Field label="Instrucciones (una por línea)">
@@ -476,7 +476,7 @@ const ExerciseFormModal = ({
                       onChange={(e) => setField('instructionsRaw', e.target.value)}
                       rows={4}
                       placeholder={'Posición inicial…\nBajar controlado…'}
-                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-coach-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
+                      className="w-full px-3 py-2 rounded-lg bg-white dark:bg-ath-elevated border border-slate-200 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500/60"
                     />
                   </Field>
                 </>
@@ -490,7 +490,7 @@ const ExerciseFormModal = ({
             </div>
 
             {/* Footer */}
-            <div className="sticky bottom-0 bg-white dark:bg-coach-base border-t border-slate-200 dark:border-white/10 px-5 py-3 flex items-center justify-between gap-2">
+            <div className="sticky bottom-0 bg-white dark:bg-ath-base border-t border-slate-200 dark:border-white/10 px-5 py-3 flex items-center justify-between gap-2">
               {isEdit ? (
                 <button
                   onClick={handleDelete}

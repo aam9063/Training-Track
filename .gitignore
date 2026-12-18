@@ -36,3 +36,6 @@ supabase/.temp/*
 supabase/.branches/*
 
 .gga
+# Playwright artefacts
+test-results/
+playwright-report/

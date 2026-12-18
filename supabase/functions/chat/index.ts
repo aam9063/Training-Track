@@ -10,6 +10,8 @@ import { createChatHandler } from "../_shared/chat/handler.ts";
 import { authenticateJwt, toQueryExecutor } from "../_shared/chat/runtime.ts";
 import { supabaseChatStore, toChatDb } from "../_shared/chat/store.ts";
 import { corsHeaders } from "../_shared/cors.ts";
+import { makeLibrarySearch } from "../_shared/library/search.ts";
+import { supabaseLibraryStore, toLibraryDb } from "../_shared/library/store.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -17,11 +19,15 @@ const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession
 const logger = createLogger({ base: { fn: "chat" } });
 
 let ai: AiClient | null = null;
+const libraryStore = supabaseLibraryStore(toLibraryDb(admin));
+let librarySearch: ReturnType<typeof makeLibrarySearch> | null = null;
 
 const handler = createChatHandler({
   store: supabaseChatStore(toChatDb(admin)),
   db: toQueryExecutor(admin),
   ai: () => (ai ??= createAiClient({ logger })),
+  searchLibrary: (args, ctx) =>
+    (librarySearch ??= makeLibrarySearch({ store: libraryStore, ai: () => (ai ??= createAiClient({ logger })), logger }))(args, ctx),
   logger,
   corsHeaders,
   authenticate: (authorization) => authenticateJwt(authorization, (jwt) => admin.auth.getUser(jwt)),

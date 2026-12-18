@@ -1,0 +1,275 @@
+{
+  "sessions": [
+    {
+      "slug": "running-easy-40",
+      "sport": "running",
+      "phase": "base",
+      "purpose": "Aerobic base",
+      "name": { "es": "Rodaje suave 40 minutos", "en": "Easy run 40 minutes" },
+      "summary": {
+        "es": "Rodaje continuo y conversacional para construir base aeróbica sin fatiga.",
+        "en": "Continuous conversational run to build aerobic base without fatigue."
+      },
+      "duration_min": 40,
+      "intensity": "easy",
+      "equipment": ["running-shoes"],
+      "steps": [
+        { "duration_min": 5, "target": "Z1-Z2 HR", "note": "warm-up with mobility drills" },
+        { "duration_min": 30, "target": "60-70% HR max", "note": "full sentences possible" },
+        { "duration_min": 5, "target": "Z1 HR", "note": "cool-down walk/jog" }
+      ],
+      "cues": ["Keep cadence light and relaxed", "If you cannot talk, slow down"],
+      "contraindications": ["Stop if sharp pain appears"],
+      "is_seed": true
+    },
+    {
+      "slug": "running-long-90",
+      "sport": "running",
+      "phase": "base",
+      "purpose": "Long aerobic endurance",
+      "name": { "es": "Tirada larga 90 minutos", "en": "Long run 90 minutes" },
+      "summary": {
+        "es": "Tirada larga en zona aeróbica para resistencia y economía de carrera.",
+        "en": "Long aerobic run for endurance and running economy."
+      },
+      "duration_min": 90,
+      "intensity": "moderate",
+      "equipment": ["running-shoes", "hydration"],
+      "steps": [
+        { "duration_min": 10, "target": "Z1-Z2 HR" },
+        { "duration_min": 70, "target": "60-72% HR max", "note": "steady, finish the last 10 min slightly faster if legs allow" },
+        { "duration_min": 10, "target": "Z1 HR" }
+      ],
+      "cues": ["Even pacing, avoid surges", "Practice race-day fueling"],
+      "contraindications": ["Do not schedule the day after a hard session"],
+      "is_seed": true
+    },
+    {
+      "slug": "running-intervals-5x1000",
+      "sport": "running",
+      "phase": "build",
+      "purpose": "VO2max intervals",
+      "name": { "es": "Series 5x1000 m", "en": "Intervals 5x1000 m" },
+      "summary": {
+        "es": "Series de 1000 m a ritmo de 5 km con recuperación cómoda.",
+        "en": "5x1000 m at 5 km race pace with comfortable recovery."
+      },
+      "duration_min": 50,
+      "intensity": "hard",
+      "equipment": ["running-shoes", "track"],
+      "steps": [
+        { "duration_min": 10, "target": "Z1-Z2 HR" },
+        { "reps": 5, "duration_min": 3.5, "target": "95-100% threshold pace", "rest": "2 min easy jog" },
+        { "duration_min": 10, "target": "Z1 HR" }
+      ],
+      "cues": ["Controlled first rep", "Keep the effort level, not the exact pace"],
+      "contraindications": ["Skip if resting HR is elevated", "Not for runners without 4+ weeks of easy base"],
+      "is_seed": true
+    },
+    {
+      "slug": "running-tempo-40",
+      "sport": "running",
+      "phase": "build",
+      "purpose": "Threshold",
+      "name": { "es": "Tempo 2x15 minutos", "en": "Tempo 2x15 minutes" },
+      "summary": {
+        "es": "Bloques de tempo al 85% del umbral para mejorar el ritmo sostenido.",
+        "en": "Tempo blocks at 85% of threshold to improve sustained pace."
+      },
+      "duration_min": 40,
+      "intensity": "hard",
+      "equipment": ["running-shoes"],
+      "steps": [
+        { "duration_min": 10, "target": "Z1-Z2 HR" },
+        { "reps": 2, "duration_min": 15, "target": "85-88% threshold pace", "rest": "3 min easy jog" },
+        { "duration_min": 5, "target": "Z1 HR" }
+      ],
+      "cues": ["Relax shoulders and hands", "If the last block feels as hard as the first, pace was right"],
+      "contraindications": ["Not on consecutive days"],
+      "is_seed": true
+    },
+    {
+      "slug": "cycling-endurance-90",
+      "sport": "cycling",
+      "phase": "base",
+      "purpose": "Aerobic endurance",
+      "name": { "es": "Fondo aeróbico 90 minutos", "en": "Aerobic endurance ride 90 minutes" },
+      "summary": {
+        "es": "Salida de fondo a intensidad aeróbica con cadencia cómoda.",
+        "en": "Endurance ride at aerobic intensity with comfortable cadence."
+      },
+      "duration_min": 90,
+      "intensity": "moderate",
+      "equipment": ["bike", "trainer"],
+      "steps": [
+        { "duration_min": 10, "target": "Z1 power" },
+        { "duration_min": 70, "target": "55-70% FTP", "note": "steady cadence 85-95 rpm" },
+        { "duration_min": 10, "target": "Z1 power" }
+      ],
+      "cues": ["Fuel every 30 minutes", "Stay in the aerobic range"],
+      "contraindications": ["Avoid if weather risk is high; use the trainer"],
+      "is_seed": true
+    },
+    {
+      "slug": "cycling-sweet-spot-60",
+      "sport": "cycling",
+      "phase": "build",
+      "purpose": "Threshold endurance",
+      "name": { "es": "Sweet spot 3x15 minutos", "en": "Sweet spot 3x15 minutes" },
+      "summary": {
+        "es": "Bloques sub-umbral para maximizar trabajo sostenible.",
+        "en": "Sub-threshold blocks to maximize sustainable work."
+      },
+      "duration_min": 60,
+      "intensity": "hard",
+      "equipment": ["bike", "trainer"],
+      "steps": [
+        { "duration_min": 10, "target": "Z1-Z2 power" },
+        { "reps": 3, "duration_min": 15, "target": "88-94% FTP", "rest": "5 min Z1" },
+        { "duration_min": 5, "target": "Z1 power" }
+      ],
+      "cues": ["Steady cadence 85-95 rpm", "Breathe rhythmically"],
+      "contraindications": ["Not after a VO2 session the day before"],
+      "is_seed": true
+    },
+    {
+      "slug": "cycling-vo2-5x3",
+      "sport": "cycling",
+      "phase": "peak",
+      "purpose": "VO2max",
+      "name": { "es": "VO2max 5x3 minutos", "en": "VO2max 5x3 minutes" },
+      "summary": {
+        "es": "Intervalos cortos e intensos para elevar el techo aeróbico.",
+        "en": "Short intense intervals to raise the aerobic ceiling."
+      },
+      "duration_min": 55,
+      "intensity": "very_hard",
+      "equipment": ["bike", "trainer"],
+      "steps": [
+        { "duration_min": 12, "target": "Z1-Z2 power" },
+        { "reps": 5, "duration_min": 3, "target": "105-120% FTP", "rest": "4 min Z1" },
+        { "duration_min": 10, "target": "Z1 power" }
+      ],
+      "cues": ["Hard but repeatable", "Stop the set if power drops over 5%"],
+      "contraindications": ["Only once or twice per week", "Not for athletes new to structured training"],
+      "is_seed": true
+    },
+    {
+      "slug": "cycling-recovery-40",
+      "sport": "cycling",
+      "phase": "any",
+      "purpose": "Recovery",
+      "name": { "es": "Recuperación 40 minutos", "en": "Recovery spin 40 minutes" },
+      "summary": {
+        "es": "Rodaje muy suave para favorecer la recuperación entre sesiones duras.",
+        "en": "Very easy spin to promote recovery between hard sessions."
+      },
+      "duration_min": 40,
+      "intensity": "easy",
+      "equipment": ["bike", "trainer"],
+      "steps": [
+        { "duration_min": 40, "target": "<55% FTP", "note": "easy spin, no surges" }
+      ],
+      "cues": ["If in doubt, go easier"],
+      "contraindications": [],
+      "is_seed": true
+    },
+    {
+      "slug": "strength-general-40",
+      "sport": "strength",
+      "phase": "base",
+      "purpose": "General strength",
+      "name": { "es": "Fuerza general 40 minutos", "en": "General strength 40 minutes" },
+      "summary": {
+        "es": "Circuito de fuerza general para prevenir lesiones y mejorar la economía.",
+        "en": "General strength circuit to prevent injuries and improve economy."
+      },
+      "duration_min": 40,
+      "intensity": "moderate",
+      "equipment": ["bodyweight", "kettlebell"],
+      "steps": [
+        { "duration_min": 8, "note": "warm-up mobility" },
+        { "reps": 3, "target": "squat 10 reps", "rest": "60 s" },
+        { "reps": 3, "target": "hip hinge 10 reps", "rest": "60 s" },
+        { "reps": 3, "target": "push-up 8 reps", "rest": "60 s" },
+        { "reps": 3, "target": "plank 40 s", "rest": "45 s" },
+        { "duration_min": 5, "note": "cool-down stretch" }
+      ],
+      "cues": ["Technique before load", "Full range of motion"],
+      "contraindications": ["Stop any movement that causes pain"],
+      "is_seed": true
+    },
+    {
+      "slug": "strength-lower-40",
+      "sport": "strength",
+      "phase": "build",
+      "purpose": "Lower body strength",
+      "name": { "es": "Fuerza tren inferior 40 minutos", "en": "Lower body strength 40 minutes" },
+      "summary": {
+        "es": "Sesión de fuerza de piernas con patrones básicos.",
+        "en": "Leg strength session with basic movement patterns."
+      },
+      "duration_min": 40,
+      "intensity": "hard",
+      "equipment": ["gym", "barbell"],
+      "steps": [
+        { "duration_min": 8, "note": "mobility warm-up" },
+        { "reps": 4, "target": "back squat 5 reps @ 80% 1RM", "rest": "2 min" },
+        { "reps": 3, "target": "Romanian deadlift 8 reps", "rest": "90 s" },
+        { "reps": 3, "target": "split squat 8 reps per leg", "rest": "60 s" },
+        { "duration_min": 5, "note": "cool-down" }
+      ],
+      "cues": ["Brace the core on each rep", "Keep knees tracking over toes"],
+      "contraindications": ["Avoid heavy loads 48 h before a race"],
+      "is_seed": true
+    },
+    {
+      "slug": "strength-upper-35",
+      "sport": "strength",
+      "phase": "any",
+      "purpose": "Upper body strength",
+      "name": { "es": "Fuerza tren superior 35 minutos", "en": "Upper body strength 35 minutes" },
+      "summary": {
+        "es": "Sesión de fuerza de tren superior complementaria.",
+        "en": "Complementary upper body strength session."
+      },
+      "duration_min": 35,
+      "intensity": "moderate",
+      "equipment": ["gym", "dumbbells"],
+      "steps": [
+        { "duration_min": 6, "note": "shoulder mobility warm-up" },
+        { "reps": 4, "target": "bench press or push-up 8 reps", "rest": "90 s" },
+        { "reps": 3, "target": "row 10 reps", "rest": "90 s" },
+        { "reps": 3, "target": "overhead press 8 reps", "rest": "60 s" },
+        { "reps": 2, "target": "pull-up or lat pulldown 8 reps", "rest": "90 s" }
+      ],
+      "cues": ["Neutral spine throughout"],
+      "contraindications": ["Stop if shoulder pain appears"],
+      "is_seed": true
+    },
+    {
+      "slug": "strength-core-25",
+      "sport": "strength",
+      "phase": "any",
+      "purpose": "Core stability",
+      "name": { "es": "Core y estabilidad 25 minutos", "en": "Core and stability 25 minutes" },
+      "summary": {
+        "es": "Trabajo de core corto para estabilidad y control postural.",
+        "en": "Short core work for stability and postural control."
+      },
+      "duration_min": 25,
+      "intensity": "easy",
+      "equipment": ["bodyweight", "mat"],
+      "steps": [
+        { "duration_min": 5, "note": "breathing and mobility" },
+        { "reps": 3, "target": "dead bug 10 reps", "rest": "30 s" },
+        { "reps": 3, "target": "side plank 30 s per side", "rest": "30 s" },
+        { "reps": 3, "target": "glute bridge 12 reps", "rest": "30 s" },
+        { "duration_min": 4, "note": "cool-down" }
+      ],
+      "cues": ["Quality over quantity", "Breathe steadily"],
+      "contraindications": [],
+      "is_seed": true
+    }
+  ]
+}

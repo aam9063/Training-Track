@@ -30,7 +30,7 @@ const TermsConditions = lazy(() => import('./pages/TermsConditions'));
 const Profile = lazy(() => import('./pages/athlete/Profile'));
 const AthleteDashboard = lazy(() => import('./pages/athlete/Dashboard'));
 const Training = lazy(() => import('./pages/athlete/Training'));
-const AthleteCalendar = lazy(() => import('./pages/athlete/AthleteCalendar'));
+const CalendarTab = lazy(() => import('./features/calendar'));
 const AthleteMetrics = lazy(() => import('./pages/athlete/Metrics'));
 const Devices = lazy(() => import('./pages/athlete/Devices'));
 const AthleteMessages = lazy(() => import('./pages/athlete/Messages'));
@@ -105,7 +105,7 @@ function App() {
                     <Route path="chat" element={<ChatTab />} />
                     <Route path="dashboard" element={<AthleteDashboard />} />
                     <Route path="training" element={<Training />} />
-                    <Route path="calendar" element={<AthleteCalendar />} />
+                    <Route path="calendar" element={<CalendarTab />} />
                     <Route path="metrics" element={<AthleteMetrics />} />
                     <Route path="devices" element={<Devices />} />
                     <Route path="messages" element={<AthleteMessages />} />

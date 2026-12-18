@@ -245,3 +245,13 @@ Parallelism (Writer trigger a): after T4, units T5, T8 and T11 have disjoint sur
     5. Cleanup sweep: legacy pages still on disk but unrouted (pages/athlete/* old screens, pages/blog uses old framer-motion styling, components/calendar legacy, services/* old, hooks/* old, lib legacy, `src/pages/Login|Register|ForgotPassword|ResetPassword` still use old classes) and `docs/feature-map.md` refresh to the new feature folders/routes.
     6. Live-verified gaps: NaN key behaviour (json_schema, tool calling, embeddings recall, whisper), dictation inside an installed iOS PWA, Mapbox render with a token, intervals.icu and Strava API shapes noted as assumed in T5/T6.
     7. Worktrees: `bunyip` on dev; `bunyip-t5` on stale `aam9063/t11-calendar-tab` (merged) — can be removed. The worker subagent model hit persistent 429 rate limits in this session; T9-T16 were done inline by the parent.
+
+## Rebrand v2 (owner design, session 2)
+
+- **L22 (2026-12-18) Owner feedback, verbatim:** "buah no me gusta nada. Te pasare un diseño para que lo implementes" then "aqui tienes los diseños C:\Users\alber\Downloads\TrainingTrack rebrand — landing y app - Landing y escritorio-png y … Móvil (PWA)-png obviamente el logo has de poner el que te dije y esta aun el de color azul y es este C:\Users\alber\orca\Training-Track\public\img\logo-user.png".
+- Design PNGs copied to `design/rebrand/desktop/` and `design/rebrand/mobile/`; full written brief in `docs/design/rebrand.md` (tokens palette incl. forest ink + terracotta accent, shell, every screen, onboarding 3 steps, install sheet, data migration: athletes.threshold_hr/goal_name/goal_date/goal_time_s, activities.rpe). Logo to use: `public/img/logo-user.png` (green mark), never the blue one from the mockups.
+- New tasks:
+  - **T17** Theme v2 tokens + AppShell (rail + bottom bar per design, no top bar) + Landing v2 + auth pages restyle + onboarding 3 steps + Install sheet — addendum S11/S12.
+  - **T18** App screens v2: Chat (desktop 3 columns with "Lo que el asistente está leyendo", plan draft card, dictation review card), Calendar (desktop month + right day panel + legend; mobile week strip, day detail with steps, "Enviar al reloj", long-press move), Activity (metrics strip, map card, 3-block readout, pace/HR stream chart, zones bar, splits, RPE 1-10), Profile (desktop two-column form with sport chips + threshold HR; mobile summary rows with edit sheet, goal, App section, Cuenta) — addendum S4/S5/S8/S11.
+  - **T19** Data migration (threshold_hr, goal_*, activities.rpe) + db-types + legacy routes/files cleanup sweep + feature-map refresh.
+  - **T20** Impeccable detect/critique pass over landing and the four screens at 390x844 and 1280x800.

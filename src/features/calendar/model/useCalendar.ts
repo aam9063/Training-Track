@@ -67,6 +67,7 @@ export function useCalendar(options: UseCalendarOptions): { state: CalendarDataS
     const athleteId = options.athleteId
     const range = mode === 'week' ? weekRange(anchor) : monthRange(anchor)
     const requestId = ++requestRef.current
+    const cacheKey = `tt.calendar.cache.${athleteId}`
     setStatus('loading')
     setError(null)
     client
@@ -76,9 +77,28 @@ export function useCalendar(options: UseCalendarOptions): { state: CalendarDataS
         setSessionsRaw(data.sessions)
         setActivities(data.activities)
         setStatus('ready')
+        try {
+          window.localStorage.setItem(cacheKey, JSON.stringify({ from: range.from, to: range.to, sessions: data.sessions, activities: data.activities }))
+        } catch {
+          // storage unavailable: the offline fallback is skipped
+        }
       })
       .catch((err: unknown) => {
         if (requestRef.current !== requestId) return
+        try {
+          const raw = window.localStorage.getItem(cacheKey)
+          if (raw) {
+            const cached = JSON.parse(raw) as { from: string; to: string; sessions: PlannedSession[]; activities: ActivitySummary[] }
+            if (cached.from === range.from && cached.to === range.to) {
+              setSessionsRaw(cached.sessions)
+              setActivities(cached.activities)
+              setStatus('ready')
+              return
+            }
+          }
+        } catch {
+          // corrupt cache: fall through to the error state
+        }
         setError(err instanceof Error ? err.message : 'calendar load failed')
         setStatus('error')
       })

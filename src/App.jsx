@@ -6,7 +6,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { Toaster } from 'sileo';
 import AthleteDashboardLayout from './layouts/AthleteDashboardLayout';
-import PWAInstallPrompt from './components/common/PWAInstallPrompt';
+import InstallPrompt from './features/pwa/InstallPrompt';
 import { LocaleProvider } from './shared/i18n';
 import './index.css';
 
@@ -83,7 +83,7 @@ function App() {
         <NotificationProvider>
           <LocaleFromProfile>
             <Router>
-              <PWAInstallPrompt />
+              <InstallPrompt />
               <Suspense fallback={<PageLoader />}>
                 <Routes>
                   {/* Public Routes */}

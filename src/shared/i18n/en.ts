@@ -322,4 +322,11 @@ export const en: Catalog = {
     footerTerms: 'Terms',
     footerContact: 'Contact',
   },
+  install: {
+    title: 'Install TrainingTrack',
+    androidText: 'Add it to your home screen to open it like an app.',
+    iosText: 'Tap Share and choose "Add to Home Screen".',
+    install: 'Install',
+    close: 'Close',
+  },
 }

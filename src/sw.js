@@ -1,10 +1,13 @@
-import { precacheAndRoute } from 'workbox-precaching';
-import { registerRoute } from 'workbox-routing';
+import { createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching';
+import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { NetworkFirst, CacheFirst } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
 
 // Workbox precache — injected by vite-plugin-pwa
 precacheAndRoute(self.__WB_MANIFEST);
+
+// SPA offline shell: every navigation resolves to the precached index.html when offline.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('/index.html')));
 
 // Runtime caching: Supabase public storage assets (static images only).
 // We do NOT cache the REST / Storage / Functions API because responses depend

@@ -320,4 +320,11 @@ export const es = {
     footerTerms: 'Términos',
     footerContact: 'Contacto',
   },
+  install: {
+    title: 'Instala TrainingTrack',
+    androidText: 'Añádela a tu pantalla de inicio para abrirla como una app.',
+    iosText: 'Pulsa Compartir y elige «Añadir a pantalla de inicio».',
+    install: 'Instalar',
+    close: 'Cerrar',
+  },
 } as const

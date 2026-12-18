@@ -44,7 +44,7 @@ Routes: all inline unless a Writer trigger is named. `[ ]` = not started. Commit
 | T12 | S8,S9 | Activity analysis: metrics in code (time in zones, aerobic decoupling, pace/power splits, load), LLM narrative cached per activity, Mapbox map | inline | 6 | see log (L18) |
 | T13 | S5 | Profile tab: athlete data, connections, recent analyses, export, delete account (revokes intervals/Strava, deletes rows) | inline | 1 | see log (L19) |
 | T14 | S11 | Landing rebuild from the canvas design; privacy + terms rewritten (AI processing disclosure, GDPR, NaN as processor); SEO meta | inline | none | see log (L20) |
-| T16 | S12 | PWA shell: keep `vite-plugin-pwa` (injectManifest, existing `src/sw.js`), new manifest + maskable icons in the green brand, iOS install sheet, offline app shell + cached last sync (TanStack Query persister), safe-area CSS, push "session of the day" reusing `send-push`/VAPID, Playwright projects for WebKit iPhone + Chromium Android | inline | 5 | [ ] |
+| T16 | S12 | PWA shell: keep `vite-plugin-pwa` (injectManifest, existing `src/sw.js`), new manifest + maskable icons in the green brand, iOS install sheet, offline app shell + cached last sync (TanStack Query persister), safe-area CSS, push "session of the day" reusing `send-push`/VAPID, Playwright projects for WebKit iPhone + Chromium Android | inline | 5 | see log (L21, push pending) |
 | T15 | S10 | Existing users migration and comms (D2), production cut-over on Vercel, Sentry with `sendDefaultPii:false` | inline | 1, 5 | [ ] |
 
 Parallelism (Writer trigger a): after T4, units T5, T8 and T11 have disjoint surfaces and can run as parallel writers. Decide at that point; default is inline.
@@ -224,3 +224,12 @@ Parallelism (Writer trigger a): after T4, units T5, T8 and T11 have disjoint sur
   - `PrivacyPolicy.jsx` and `TermsConditions.jsx` rewritten: intervals.icu data, Strava 7-day/revocation rule, NaN Builders as processor (chat/embeddings/STT), dictation/audio not stored, rights/AEPD, export/delete from profile; terms: free with usage limits, no medical advice, Spanish law.
   - `index.html` meta/OG/Twitter updated and JSON-LD reduced to one free SoftwareApplication (Premium/Product offers removed); `public/robots.txt` (disallow /athlete/), `public/sitemap.xml` (home, blog, privacidad, terminos), `public/llms.txt` rewritten.
   - Checks: 3 landing vitest tests (headline+CTAs, free banner no 'premium', Strava display-only copy), `npm run verify` exit 0 (498 tests), `npm run build` exit 0, `npm run test:e2e` 1 passed.
+
+- **T16 done except push (branch aam9063/t16-pwa-shell, inline).**
+  - `public/manifest.json` rewritten in the green brand (background `#F3F5F1`, theme `#2D6B55`, `start_url /athlete/calendar`, maskable icon, es description).
+  - `src/sw.js`: SPA offline shell (`NavigationRoute` -> precached `/index.html`) on top of the existing precache, asset and font caches.
+  - `src/features/pwa/InstallPrompt.tsx` (+ `environment.ts`, tests): replaces the legacy `components/common/PWAInstallPrompt.jsx`; native `beforeinstallprompt` button on Android/Chrome, iOS Safari Share -> Add to Home Screen card, hidden when standalone or dismissed (localStorage `tt.install.dismissed`), token-styled floating card above the tab bar. i18n `install.*` keys es/en.
+  - Calendar offline cache: `useCalendar` stores the last loaded range in `localStorage` (`tt.calendar.cache.<athleteId>`) and serves it when the range fetch fails (offline banner explains), tested; without cache the error state stays.
+  - AppShell already carried the safe-area insets (bottom bar `env(safe-area-inset-bottom)`, mobile header `env(safe-area-inset-top)`), kept as is.
+  - Checks: 502 tests in `npm run verify` exit 0, `npm run build` exit 0, e2e passed.
+  - Still pending in T16: "session of the day" push notifications (reuse legacy `send-push`/VAPID, needs VAPID keys, a scheduled trigger and a subscription UI in the profile; `athletes.push_subscription` column exists), Playwright projects for WebKit iPhone + Chromium Android, and caching recent analyses offline (only the calendar range is cached today).

@@ -1,70 +1,22 @@
 # TrainingTrack
 
-> TrainingTrack es una plataforma web y PWA para entrenadores de running y atletas independientes. Permite planificar, asignar y hacer seguimiento de entrenamientos semanales, analizar métricas de rendimiento (ACWR, TSB, zonas de FC, ritmos), integrar actividades de Strava, y generar informes semanales automáticos con IA. Incluye un entrenador virtual con IA (Hermes IA) que genera planes de entrenamiento personalizados y responde preguntas de entrenamiento en tiempo real.
-
-TrainingTrack está dirigida a dos perfiles: entrenadores de atletismo y running que gestionan múltiples atletas, y atletas independientes que quieren entrenar con inteligencia artificial sin necesitar un entrenador humano. La plataforma conecta entrenadores y atletas en tiempo real, con chat integrado, notificaciones push y sincronización automática con Strava.
+> TrainingTrack es una web y PWA gratuita de entrenamiento para corredores, ciclistas y triatletas. Su asistente con IA conversa por texto o voz dictada, genera planes a partir de una biblioteca curada de sesiones (con un validador determinista de seguridad), mantiene un calendario de sesiones y analiza cada entrenamiento con métricas calculadas en código y un mapa de la ruta.
 
 **Web:** https://trainingtrack.es
 **Contacto:** info@trainingtrack.es
-**Tecnología:** React 19, Supabase (PostgreSQL + Auth + Edge Functions), DeepSeek AI, Vite, Tailwind CSS, PWA, Strava API
-**Idioma de la interfaz:** Español
-**Disponible en:** Web (desktop y móvil), instalable como app (PWA)
+**Tecnología:** React 19, Supabase (PostgreSQL + Auth + Edge Functions), NaN Builders (DeepSeek V4 Flash, qwen3-embedding, Whisper), Vite, Tailwind CSS v4, PWA, Mapbox GL
+**Idiomas:** Español e inglés
 
-## Precios
+## Datos
 
-- **Gratis (atleta independiente):** 0 EUR/mes. Incluye 1 generación de plan con IA, métricas básicas y seguimiento de competiciones.
-- **Premium (atleta independiente):** 5 EUR/mes o 48 EUR/año (ahorra 12 EUR). Incluye chat ilimitado con Hermes IA, 2 regeneraciones de plan por semana, conexión Strava, métricas completas, seguimiento de competiciones con cuenta atrás y logros.
-- **Para entrenadores:** planes de pago para gestionar múltiples atletas. Atletas de entrenadores con cuenta activa acceden gratis.
+- Los datos de entrenamiento se importan de intervals.icu (Garmin, COROS, Wahoo, Polar, Suunto).
+- Strava es un import opcional solo para visualización (lista y mapa); sus datos nunca se envían a la IA, por las reglas de su API (caché de 7 días y borrado al revocar).
+- No hay planes de pago: el servicio es gratuito con límites de uso diarios en las funciones de IA.
+- Los números (zonas, desacople, parciales, carga) se calculan en código con tests; la IA solo los explica.
 
-## Para entrenadores
+## Páginas
 
-TrainingTrack permite a los entrenadores:
-- Crear y asignar planes de entrenamiento periodizados a varios atletas simultáneamente
-- Recibir alertas automáticas semanales cuando un atleta tiene indicadores de riesgo (ACWR alto, RPE elevado, sesiones no completadas)
-- Ver en un solo panel el estado de todos sus atletas
-- Exportar informes individuales en PDF para compartir con atletas o para registros
-- Comunicarse directamente con cada atleta por chat
-- Generar informes IA semanales automáticos con análisis de carga, ACWR, TSB y recomendaciones personalizadas
-
-## Para atletas independientes
-
-TrainingTrack ofrece a los atletas independientes (sin entrenador humano):
-
-- **Hermes IA — Entrenador Virtual:** Chat con inteligencia artificial especializado en running y atletismo. Responde preguntas sobre entrenamiento, ajusta el plan según tu estado de forma y proporciona orientación personalizada en tiempo real. Disponible en el plan Premium.
-- **Generación de plan con IA:** Crea un plan de entrenamiento personalizado basado en tu perfil (nivel, objetivo, distancia objetivo, días disponibles, km semanales actuales). El plan incluye mesociclos y microciclos adaptados a tus competiciones objetivo. 1 generación en el plan Gratis, regeneraciones semanales en Premium.
-- **Métricas avanzadas de rendimiento:** ACWR, TSB, evolución de km, ritmo medio, frecuencia cardíaca, predictor de tiempos de carrera, zonas de entrenamiento. Métricas básicas en Gratis, completas en Premium.
-- **Seguimiento de competiciones:** Registro de competiciones con cuenta atrás, seguimiento de resultados y análisis post-competición. Disponible en todos los planes.
-- **Conexión con Strava:** Sincronización automática de actividades. Las sesiones completadas se marcan automáticamente cuando el atleta registra una actividad en Strava. Disponible en Premium.
-- **Notificaciones push:** Notificaciones en tiempo real para nuevos planes, recordatorios de entrenamiento e informes listos. Funciona incluso sin la app abierta (PWA standalone).
-
-## Funcionalidades principales (plataforma completa)
-
-- [Panel del entrenador](https://trainingtrack.es/dashboard): Vista semanal de todos los atletas asignados, agenda de sesiones, próximas competiciones y estadísticas globales.
-- [Planificación de entrenamientos](https://trainingtrack.es/dashboard/planning): Creación de planes de temporada con mesociclos (base, construcción, pico, taper, recuperación) y microciclos semanales. Asignación de planes completos a múltiples atletas desde una fecha de inicio.
-- [Calendario](https://trainingtrack.es/dashboard/calendar): Vista mensual/semanal de sesiones y competiciones, agrupadas por tipo de entrenamiento.
-- [Informes IA semanales](https://trainingtrack.es/dashboard/ai-reports): Análisis automático semanal por atleta usando IA (DeepSeek). Incluye ACWR, TSB, RPE medio, carga interna (método Foster), alertas detectadas, recomendaciones personalizadas y predicción de estado de forma para competiciones próximas. Exportable en PDF.
-- [Métricas del atleta](https://trainingtrack.es/athlete/metrics): Análisis de rendimiento basado en actividades de Strava: km totales, ritmo medio, FC media, predictor de tiempos de carrera (modelo Daniels-Gilbert), zonas de entrenamiento, test de Conconi y VAM, evolución de la carga de entrenamiento.
-- [Integración con Strava](https://trainingtrack.es/athlete/metrics): Sincronización automática de actividades. Las sesiones completadas se marcan automáticamente cuando el atleta registra una actividad en Strava.
-- [Chat entrenador-atleta](https://trainingtrack.es/dashboard/messages): Mensajería directa en tiempo real entre entrenador y cada atleta.
-- [Notificaciones push](https://trainingtrack.es/): Notificaciones en tiempo real para nuevas sesiones asignadas, mensajes del entrenador, competiciones añadidas e informes IA listos. Funciona incluso sin la app abierta (PWA standalone).
-- [Gestión de atletas](https://trainingtrack.es/dashboard/athletes): Lista de atletas del entrenador con acceso a sus métricas, entrenamientos y datos de rendimiento.
-
-## Métricas y conceptos de entrenamiento cubiertos
-
-TrainingTrack calcula y muestra las siguientes métricas de ciencia del deporte:
-
-- **ACWR (Acute:Chronic Workload Ratio):** ratio de carga aguda (última semana) vs crónica (4 semanas). Zona segura: 0.8–1.3. Por encima de 1.5 indica riesgo de lesión.
-- **TSB (Training Stress Balance):** diferencia entre fitness (CTL) y fatiga (ATL). Positivo = atleta fresco; negativo = atleta cargado; por debajo de -30 indica sobrecarga.
-- **RPE (Rate of Perceived Exertion):** percepción subjetiva del esfuerzo en escala 1-10. Clave para detectar fatiga oculta cuando el volumen parece normal.
-- **Carga interna (Session-RPE, método Foster):** suma de RPE × duración en minutos por sesión. Representa la carga real percibida acumulada en la semana.
-- **CTL (Chronic Training Load):** fitness a largo plazo, media ponderada exponencial de 42 días.
-- **ATL (Acute Training Load):** fatiga a corto plazo, media ponderada exponencial de 7 días.
-- **Zonas de frecuencia cardíaca:** calculadas por umbral de lactato o test de Conconi.
-- **Predictor de tiempos:** modelo Daniels-Gilbert basado en VDOT para estimar tiempos en 5K, 10K, media maratón y maratón.
-
-## Optional
-
-- [Política de privacidad](https://trainingtrack.es/privacidad): Tratamiento de datos personales y de salud de atletas.
-- [Términos de uso](https://trainingtrack.es/terms): Condiciones de uso de la plataforma.
-- [Casos de uso](https://trainingtrack.es/casos-de-uso): Ejemplos de uso de TrainingTrack para entrenadores y atletas.
-- [Blog](https://trainingtrack.es/blog): Artículos sobre entrenamiento de running, periodización y atletismo.
+- https://trainingtrack.es/ — presentación
+- https://trainingtrack.es/blog — artículos de entrenamiento
+- https://trainingtrack.es/privacidad — política de privacidad
+- https://trainingtrack.es/terminos-y-condiciones — términos y condiciones

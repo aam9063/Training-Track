@@ -11,13 +11,12 @@ import { LocaleProvider } from './shared/i18n';
 import './index.css';
 
 // Lazy-loaded pages for code splitting
-const Landing = lazy(() => import('./pages/Landing'));
+const Landing = lazy(() => import('./features/landing'));
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const NotFound = lazy(() => import('./pages/NotFound'));
-const UseCases = lazy(() => import('./pages/UseCases'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Blog = lazy(() => import('./pages/blog/Blog'));
 const BlogPost = lazy(() => import('./pages/blog/BlogPost'));
@@ -93,7 +92,6 @@ function App() {
                   <Route path="/register" element={<Register />} />
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
-                  <Route path="/casos-de-uso" element={<UseCases />} />
                   <Route path="/privacidad" element={<PrivacyPolicy />} />
                   <Route path="/terminos-y-condiciones" element={<TermsConditions />} />
                   <Route path="/blog" element={<Blog />} />

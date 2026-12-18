@@ -16,6 +16,7 @@ import {
   FiFlag,
   FiFileText,
   FiBookOpen,
+  FiMessageCircle,
 } from 'react-icons/fi';
 import { AppRail, navTileClass } from '../../shared/ui';
 
@@ -29,18 +30,19 @@ const AthleteSidebar = () => {
   const { unreadMessages } = useNotifications();
 
   const independentMenuItems = [
+    { to: '/athlete/chat', icon: FiMessageCircle, label: 'Chat' },
     { to: '/athlete/dashboard', icon: FiHome, label: 'Inicio', end: true },
     { to: '/athlete/my-plan', icon: FiClipboard, label: 'Mi plan' },
     { to: '/athlete/calendar', icon: FiCalendar, label: 'Calendario' },
     { to: '/athlete/metrics', icon: FiBarChart2, label: 'Métricas' },
     { to: '/athlete/competitions', icon: FiFlag, label: 'Competiciones' },
-    { to: '/athlete/ai-assistant', icon: FiZap, label: 'Hermes IA' },
     { to: '/athlete/library', icon: FiBookOpen, label: 'Biblioteca' },
     { to: '/athlete/analysis-history', icon: FiFileText, label: 'Análisis' },
     { to: '/athlete/devices', icon: FiWatch, label: 'Dispositivos' },
   ];
 
   const coachedMenuItems = [
+    { to: '/athlete/chat', icon: FiMessageCircle, label: 'Chat' },
     { to: '/athlete/dashboard', icon: FiHome, label: 'Inicio', end: true },
     { to: '/athlete/training', icon: FiActivity, label: 'Entrenos' },
     { to: '/athlete/calendar', icon: FiCalendar, label: 'Calendario' },

@@ -7,6 +7,7 @@ import { NotificationProvider } from './contexts/NotificationContext';
 import { Toaster } from 'sileo';
 import AthleteDashboardLayout from './layouts/AthleteDashboardLayout';
 import PWAInstallPrompt from './components/common/PWAInstallPrompt';
+import { LocaleProvider } from './shared/i18n';
 import './index.css';
 
 // Lazy-loaded pages for code splitting
@@ -43,7 +44,9 @@ const IndependentActivityDetailPage = lazy(() => import('./pages/athlete/Indepen
 // Independent athlete pages
 const MyPlan = lazy(() => import('./pages/athlete/MyPlan'));
 const Competitions = lazy(() => import('./pages/athlete/Competitions'));
-const AIAssistant = lazy(() => import('./pages/athlete/AIAssistant'));
+
+// Rebuilt tabs (src/features)
+const ChatTab = lazy(() => import('./features/chat'));
 
 // Guard: only renders children when isIndependent is true, else redirects to dashboard.
 // IMPORTANT: wait for profileLoaded before deciding — otherwise on F5 / tab return
@@ -56,6 +59,12 @@ const IndependentRoute = ({ children }) => {
   // own loading state) instead of redirecting away.
   if (!profileLoaded && !profile) return children;
   return isIndependent ? children : <Navigate to="/athlete/dashboard" replace />;
+};
+
+// Locale for the app: saved choice, else the athlete profile (athletes.locale), else Spanish.
+const LocaleFromProfile = ({ children }) => {
+  const { profile } = useAuth();
+  return <LocaleProvider profileLocale={profile?.athlete?.locale}>{children}</LocaleProvider>;
 };
 
 // Loading fallback
@@ -73,49 +82,52 @@ function App() {
     <ThemeProvider>
       <AuthProvider>
         <NotificationProvider>
-          <Router>
-            <PWAInstallPrompt />
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                {/* Public Routes */}
-                <Route path="/" element={<Landing />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/forgot-password" element={<ForgotPassword />} />
-                <Route path="/reset-password" element={<ResetPassword />} />
-                <Route path="/casos-de-uso" element={<UseCases />} />
-                <Route path="/privacidad" element={<PrivacyPolicy />} />
-                <Route path="/terminos-y-condiciones" element={<TermsConditions />} />
-                <Route path="/blog" element={<Blog />} />
-                <Route path="/blog/:slug" element={<BlogPost />} />
-                <Route path="/auth/callback" element={<AuthCallback />} />
+          <LocaleFromProfile>
+            <Router>
+              <PWAInstallPrompt />
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  {/* Public Routes */}
+                  <Route path="/" element={<Landing />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register" element={<Register />} />
+                  <Route path="/forgot-password" element={<ForgotPassword />} />
+                  <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/casos-de-uso" element={<UseCases />} />
+                  <Route path="/privacidad" element={<PrivacyPolicy />} />
+                  <Route path="/terminos-y-condiciones" element={<TermsConditions />} />
+                  <Route path="/blog" element={<Blog />} />
+                  <Route path="/blog/:slug" element={<BlogPost />} />
+                  <Route path="/auth/callback" element={<AuthCallback />} />
 
-                {/* Protected Athlete Dashboard Routes */}
-                <Route path="/athlete" element={<AthleteDashboardLayout />}>
-                  <Route path="dashboard" element={<AthleteDashboard />} />
-                  <Route path="training" element={<Training />} />
-                  <Route path="calendar" element={<AthleteCalendar />} />
-                  <Route path="metrics" element={<AthleteMetrics />} />
-                  <Route path="devices" element={<Devices />} />
-                  <Route path="messages" element={<AthleteMessages />} />
-                  <Route path="gym-files" element={<GymFiles />} />
-                  <Route path="library" element={<AthleteLibrary />} />
-                  <Route path="my-reports" element={<MyReports />} />
-                  <Route path="analysis-history" element={<AnalysisHistory />} />
-                  <Route path="profile" element={<Profile />} />
-                  <Route path="activity/:activityId" element={<ActivityDetailPage />} />
-                  {/* Independent athlete routes */}
-                  <Route path="my-plan" element={<IndependentRoute><MyPlan /></IndependentRoute>} />
-                  <Route path="my-plan/activity/:activityId" element={<IndependentRoute><IndependentActivityDetailPage /></IndependentRoute>} />
-                  <Route path="competitions" element={<IndependentRoute><Competitions /></IndependentRoute>} />
-                  <Route path="ai-assistant" element={<IndependentRoute><AIAssistant /></IndependentRoute>} />
-                </Route>
+                  {/* Protected Athlete Dashboard Routes */}
+                  <Route path="/athlete" element={<AthleteDashboardLayout />}>
+                    <Route path="chat" element={<ChatTab />} />
+                    <Route path="dashboard" element={<AthleteDashboard />} />
+                    <Route path="training" element={<Training />} />
+                    <Route path="calendar" element={<AthleteCalendar />} />
+                    <Route path="metrics" element={<AthleteMetrics />} />
+                    <Route path="devices" element={<Devices />} />
+                    <Route path="messages" element={<AthleteMessages />} />
+                    <Route path="gym-files" element={<GymFiles />} />
+                    <Route path="library" element={<AthleteLibrary />} />
+                    <Route path="my-reports" element={<MyReports />} />
+                    <Route path="analysis-history" element={<AnalysisHistory />} />
+                    <Route path="profile" element={<Profile />} />
+                    <Route path="activity/:activityId" element={<ActivityDetailPage />} />
+                    {/* Independent athlete routes */}
+                    <Route path="my-plan" element={<IndependentRoute><MyPlan /></IndependentRoute>} />
+                    <Route path="my-plan/activity/:activityId" element={<IndependentRoute><IndependentActivityDetailPage /></IndependentRoute>} />
+                    <Route path="competitions" element={<IndependentRoute><Competitions /></IndependentRoute>} />
+                    <Route path="ai-assistant" element={<Navigate to="/athlete/chat" replace />} />
+                  </Route>
 
-                {/* 404 */}
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </Router>
+                  {/* 404 */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </Suspense>
+            </Router>
+          </LocaleFromProfile>
           {/* Mobile: bottom-center por encima del bottom nav */}
           <div className="lg:hidden">
             <Toaster position="bottom-center" offset={90} />

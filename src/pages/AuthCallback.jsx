@@ -50,7 +50,6 @@ export default function AuthCallback() {
       localStorage.removeItem('google_oauth_metadata');
 
       if (storedMeta) {
-        const meta = JSON.parse(storedMeta);
         const fullName = sessionUser.user_metadata?.full_name || sessionUser.user_metadata?.name || '';
         const [firstName, ...lastParts] = fullName.split(' ');
         const lastName = lastParts.join(' ');

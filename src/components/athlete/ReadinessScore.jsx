@@ -45,11 +45,13 @@ export default function ReadinessScore({ onRefresh }) {
 
   useEffect(() => {
     loadScore();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadScore is recreated every render; reload only when the user/profile change
   }, [user, profile]);
 
   // Refresh when wellness is saved
   useEffect(() => {
     if (onRefresh) loadScore();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reload only when the parent bumps onRefresh
   }, [onRefresh]);
 
   if (loading) {
@@ -63,7 +65,7 @@ export default function ReadinessScore({ onRefresh }) {
 
   if (!data) return null;
 
-  const { score, tsb, ctl, atl, acwr } = data;
+  const { score, tsb, ctl, acwr } = data;
   const colors = getScoreColor(score);
 
   // SVG circular progress

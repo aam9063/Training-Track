@@ -16,6 +16,10 @@ export default function BlogPost() {
     return <Navigate to="/blog" replace />;
   }
 
+  return <BlogArticle article={article} />;
+}
+
+function BlogArticle({ article }) {
   const { Component } = article;
 
   const formattedDate = new Date(article.date + 'T00:00:00').toLocaleDateString('es-ES', {

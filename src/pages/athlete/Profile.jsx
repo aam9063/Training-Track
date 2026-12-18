@@ -164,7 +164,7 @@ const Profile = () => {
 
       setEditing(false);
       showSuccess('Perfil actualizado correctamente');
-    } catch (error) {
+    } catch {
       showError('Error al actualizar el perfil');
     } finally {
       setLoading(false);
@@ -229,7 +229,7 @@ const Profile = () => {
       if (error) throw error;
       await refreshProfile();
       showSuccess('Imagen de perfil actualizada');
-    } catch (error) {
+    } catch {
       showError('Error al subir la imagen');
     } finally {
       setUploadingImage(false);
@@ -244,7 +244,7 @@ const Profile = () => {
       if (error) throw error;
       await refreshProfile();
       showSuccess('Imagen de perfil eliminada');
-    } catch (error) {
+    } catch {
       showError('Error al eliminar la imagen');
     } finally {
       setDeletingImage(false);

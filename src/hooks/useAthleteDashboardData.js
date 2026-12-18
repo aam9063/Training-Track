@@ -232,7 +232,7 @@ export default function useAthleteDashboardData(profileId, isIndependent = false
         }
         setStreak(count);
       }
-    } catch (error) {
+    } catch {
       showError('Error al cargar los datos del dashboard');
     } finally {
       setLoading(false);

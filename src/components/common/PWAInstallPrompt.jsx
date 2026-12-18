@@ -22,6 +22,7 @@ export default function PWAInstallPrompt() {
     if (dismissed || isInStandaloneMode()) return;
 
     if (isIos()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- platform detection on mount; rebuilt in T16
       setIos(true);
       setShow(true);
       return;

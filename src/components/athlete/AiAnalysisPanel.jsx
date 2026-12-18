@@ -138,6 +138,7 @@ export function AiAnalysisPanel({
     }
     if (requestedRef.current) return;
     requestedRef.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot analysis trigger; screen rebuilt in T12
     runAnalysis();
   }, [open, isHistory, runAnalysis]);
 
@@ -145,6 +146,7 @@ export function AiAnalysisPanel({
   useEffect(() => {
     if (!isHistory) return;
     if (preloadedReport) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs preloaded history report; screen rebuilt in T12
       setState({
         loading: false,
         report: preloadedReport,

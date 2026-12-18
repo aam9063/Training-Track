@@ -24,8 +24,8 @@ export default function useAthleteTestData(athleteId) {
         setLatestVam(vamRes.data?.[0] || null);
         setLatestConconiTest(conconiRes.data?.[0] || null);
         setPersonalBests(pbRes.data || []);
-      } catch (err) {
-        /* silently ignore */
+      } catch {
+        /* ignore: test data is optional, the panels render their empty state */
       }
     };
     loadTestData();

@@ -18,7 +18,6 @@ type SupabaseAdmin = ReturnType<typeof getSupabaseAdmin>;
 // Structured log helper — JSON single-line for observability
 function logEvent(event: string, payload: Record<string, unknown> = {}) {
   try {
-    // eslint-disable-next-line no-console
     console.log(JSON.stringify({ event, ts: new Date().toISOString(), ...payload }));
   } catch {
     // no-op
@@ -156,7 +155,7 @@ function triggerStreamsFetch(activityInternalId: string, athleteId: string) {
   });
 
   try {
-    // @ts-ignore EdgeRuntime.waitUntil is available in Supabase Edge Functions
+    // @ts-expect-error EdgeRuntime.waitUntil is available in Supabase Edge Functions
     EdgeRuntime.waitUntil(task);
   } catch {
     // Fall-through: promise still runs in background
@@ -191,7 +190,7 @@ function triggerLoadRecalc(athleteId: string) {
   });
 
   try {
-    // @ts-ignore EdgeRuntime.waitUntil is available in Supabase Edge Functions
+    // @ts-expect-error EdgeRuntime.waitUntil is available in Supabase Edge Functions
     EdgeRuntime.waitUntil(task);
   } catch {
     // Fall-through: promise still runs in background
@@ -227,7 +226,7 @@ function triggerEngagementResolve(supabase: SupabaseAdmin, athleteId: string) {
     });
 
   try {
-    // @ts-ignore EdgeRuntime.waitUntil is available in Supabase Edge Functions
+    // @ts-expect-error EdgeRuntime.waitUntil is available in Supabase Edge Functions
     EdgeRuntime.waitUntil(task);
   } catch {
     // Fall-through: promise still runs in background
@@ -538,23 +537,23 @@ Deno.serve(async (req: Request) => {
 
       switch (dispatchKey) {
         case "activity:create":
-          // @ts-ignore EdgeRuntime.waitUntil
+          // @ts-expect-error EdgeRuntime.waitUntil
           EdgeRuntime.waitUntil(processNewActivity(object_id!, owner_id!));
           break;
 
         case "activity:update":
-          // @ts-ignore EdgeRuntime.waitUntil
+          // @ts-expect-error EdgeRuntime.waitUntil
           EdgeRuntime.waitUntil(processActivityUpdate(object_id!, owner_id!, event_time));
           break;
 
         case "activity:delete":
-          // @ts-ignore EdgeRuntime.waitUntil
+          // @ts-expect-error EdgeRuntime.waitUntil
           EdgeRuntime.waitUntil(processActivityDelete(object_id!, owner_id!));
           break;
 
         case "athlete:update":
           if (updates?.authorized === "false") {
-            // @ts-ignore EdgeRuntime.waitUntil
+            // @ts-expect-error EdgeRuntime.waitUntil
             EdgeRuntime.waitUntil(processDeauthorize(owner_id!));
           } else {
             logEvent("strava.webhook.athlete_update_ignored", { owner_id, updates });

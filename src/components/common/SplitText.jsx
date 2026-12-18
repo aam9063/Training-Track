@@ -33,6 +33,7 @@ const SplitText = ({
 
   useEffect(() => {
     if (document.fonts.status === 'loaded') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- font load check on mount; landing rebuilt in T14
       setFontsLoaded(true);
     } else {
       document.fonts.ready.then(() => {

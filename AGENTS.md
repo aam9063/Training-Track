@@ -125,11 +125,11 @@ Layers 1 and 2 make CI **red**. Layers 3 to 5 are soft: agents can forget them. 
 
 | Constraint | Enforced by | Status |
 |---|---|---|
-| Each feature is colocated in `src/features/<feature-name>/` (`ui/`, `model/`, `api/`) | dependency-graph check | planned in T1; today the code lives in `src/pages`, `src/components`, `src/hooks`, `src/services` |
-| Features import `src/shared` only; no feature-to-feature imports except through a feature's `index.ts` | `eslint-plugin-boundaries` (or dependency-cruiser) | planned in T1 |
+| Each feature is colocated in `src/features/<feature-name>/` (`ui/`, `model/`, `api/`) | `eslint-plugin-boundaries` in `npm run lint` (rules active for `src/features/*` vs `src/shared/*`; no feature exists yet) | configured; existing code still lives in `src/pages`, `src/components`, `src/hooks`, `src/services` until rebuilt |
+| Features import `src/shared` only; no feature-to-feature imports except through a feature's `index.*` | `eslint-plugin-boundaries` in `npm run lint` | active |
 | Banned UI patterns: raw palette classes (`bg-sky-*`, `bg-blue-*`, arbitrary hex), emojis in UI copy, gradient/glass/glow surfaces, pill-shaped chips and composer | ESLint rule over JSX | planned in T3 |
 | No code comments that narrate history, chat instructions or decisions ("X said never do this"). Code must be self-explanatory; context goes in the PR description. Allowed exceptions: doc comments on exported functions | review + lint | active |
-| Strict typing, no escape hatches (`any`, `@ts-ignore`, `@ts-expect-error`, `as unknown as`) | `npm run typecheck` | planned in T1; today `tsconfig.json` has `strict: false` and ESLint lints only `.js/.jsx` |
+| Strict typing, no escape hatches (`any`, `@ts-ignore`, `@ts-expect-error`, `as unknown as`) | `npm run typecheck` (`tsc --noEmit`, `strict` + `noUncheckedIndexedAccess`) | enforced for `.ts/.tsx`; existing `.js/.jsx` is `allowJs`/`checkJs: false` and converts when its feature is rebuilt |
 | Strava data never reaches the AI layer (chat, plan generation, analysis) | code review + tests in `_shared/ai/` | active since decision D1 |
 | No secret or service key in client code; service keys live only in Edge Function env | review + secret scan before release | active |
 
@@ -220,7 +220,13 @@ Store evals in `docs/evals/` (to be created with the first skill).
 |---|---|
 | Dev server | `npm run dev` |
 | Production build | `npm run build` |
-| Lint | `npm run lint` |
-| Backend unit tests | `npm run test:core` (7 files, ~279 cases, `node --test`) |
+| Type check | `npm run typecheck` |
+| Lint (JS/TS/JSX, import boundaries) | `npm run lint` |
+| Unit tests (Vitest, `src/**/*.test.*`) | `npm run test` |
+| Backend unit tests (`node --test`, edge function cores) | `npm run test:core` |
+| End-to-end smoke (Playwright, chromium) | `npm run test:e2e` |
+| Everything (typecheck + lint + test:core + test) | `npm run verify` |
 | Impeccable scan | `npx impeccable detect <path-or-url>` |
 | Supabase functions locally | `supabase functions serve <fn>` |
+
+`test:e2e` is not part of `verify`; it needs the Playwright browsers installed (`npx playwright install chromium`). Tailwind stays on v3 until T3.

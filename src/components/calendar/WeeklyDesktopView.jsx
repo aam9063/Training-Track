@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
 import {
   FiChevronLeft,
   FiChevronRight,
@@ -238,13 +237,10 @@ const MiniMonthCalendar = ({ currentDate, onDateChange, selectedWeekStart, getEv
 
 // ── Main Weekly Desktop View ───────────────────────────────────────────────
 export default function WeeklyDesktopView({
-  sessions,
-  competitions,
   getEventsForDate,
   onEventClick,
   onReschedule,
   onMonthChange,
-  loadData,
   isCoach = true,
   accentColor = 'blue',
 }) {
@@ -283,7 +279,9 @@ export default function WeeklyDesktopView({
 
   // Notify parent when week crosses into a different month
   const onMonthChangeRef = useRef(onMonthChange);
-  onMonthChangeRef.current = onMonthChange;
+  useEffect(() => {
+    onMonthChangeRef.current = onMonthChange;
+  }, [onMonthChange]);
   useEffect(() => {
     onMonthChangeRef.current?.(weekStart);
   }, [weekStart]);

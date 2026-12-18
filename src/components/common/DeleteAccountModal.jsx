@@ -49,6 +49,7 @@ export default function DeleteAccountModal({ open, onClose }) {
   // Reset form state whenever the modal closes.
   useEffect(() => {
     if (!open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resets form on close; rebuilt in T13
       setConfirmText('');
       setChecked(false);
     }

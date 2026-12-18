@@ -16,14 +16,12 @@ import {
   FiZap,
   FiCheckSquare,
   FiStar,
-  FiAward,
   FiWatch,
   FiCheckCircle,
   FiFileText,
   FiChevronRight,
   FiBookOpen,
 } from 'react-icons/fi';
-import useGamificationData from '../../hooks/useGamificationData';
 import { toLocalDateStr } from '../../lib/dateUtils';
 import WellnessForm from '../../components/athlete/WellnessForm';
 import ReadinessScore from '../../components/athlete/ReadinessScore';
@@ -84,11 +82,6 @@ const AthleteDashboard = () => {
     weeklyRpeAvg,
     hasActivePlan,
   } = useAthleteDashboardData(profile?.id, isIndependent);
-
-  // Gamification data (independent athletes only — skip for coached athletes to avoid extra queries)
-  const { achievements, dailyStreak: gamificationDailyStreak, weeklyStreak } = useGamificationData(
-    isIndependent ? user?.id : null
-  );
 
   // For coached athletes, resolve competition from upcomingCompetitions
   // For independent athletes, the hook already fetches nextCompetition with daysUntil
@@ -535,40 +528,6 @@ const AthleteDashboard = () => {
             <FiChevronRight className="w-4 h-4 text-ath-text-muted group-hover:text-ath-accent transition-colors" />
           </Link>
         </section>
-
-        {/* ACHIEVEMENTS — hidden until redesign with Strava-style records */}
-        {false && isIndependent && achievements.length > 0 && (
-          <section className="bg-ath-surface rounded-2xl p-4 border border-ath-border">
-            <div className="flex items-center gap-2 text-base font-bold text-ath-text-primary mb-3">
-              <FiAward className="w-4 h-4 text-yellow-500" />
-              Mis Logros
-              <span className="ml-auto text-xs font-medium text-ath-text-muted">
-                {achievements.length} desbloqueado{achievements.length !== 1 ? 's' : ''}
-              </span>
-            </div>
-            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
-              {achievements.slice(0, 6).map(a => (
-                <div
-                  key={a.id}
-                  title={a.description}
-                  className="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-100 dark:border-yellow-800/30"
-                >
-                  <span className="text-2xl" role="img" aria-label={a.title}>{a.icon}</span>
-                  <p className="text-[10px] font-semibold text-center text-ath-text-secondary leading-tight line-clamp-2">
-                    {a.title}
-                  </p>
-                </div>
-              ))}
-            </div>
-            {/* Weekly streak badge */}
-            {weeklyStreak >= 2 && (
-              <div className="mt-3 flex items-center gap-2 text-xs text-orange-600 dark:text-orange-400 font-medium">
-                <span role="img" aria-label="racha semanal">🔥</span>
-                <span>{weeklyStreak} semanas activas seguidas</span>
-              </div>
-            )}
-          </section>
-        )}
 
       </div>
     </div>

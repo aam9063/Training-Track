@@ -159,6 +159,7 @@ const ExerciseFormModal = ({
   useEffect(() => {
     if (!open) return;
     if (isEdit && exercise) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- seeds draft when modal opens; rebuilt in T9
       setDraft(fromExercise(exercise, kindProp));
       setKind(kindProp);
     } else {

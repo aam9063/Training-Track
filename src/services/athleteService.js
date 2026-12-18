@@ -13,36 +13,6 @@ export const getCoachPublicInfo = async (coachUuid) => {
  * Optimized queries without complex joins
  */
 
-/**
- * Refresh Strava token via Edge Function (keeps client_secret server-side)
- */
-const refreshStravaTokenViaEdge = async (refreshToken, athleteId) => {
-  try {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session?.access_token) return null;
-
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-    const response = await fetch(`${supabaseUrl}/functions/v1/strava-token-exchange`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${session.access_token}`,
-        'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
-      },
-      body: JSON.stringify({
-        grant_type: 'refresh_token',
-        refresh_token: refreshToken,
-        athlete_id: athleteId,
-      }),
-    });
-
-    if (!response.ok) return null;
-    return response.json();
-  } catch {
-    return null;
-  }
-};
-
 // Get all athletes for the current coach (active relationships)
 export const getAthletes = async (coachId) => {
   if (!coachId) {

@@ -33,6 +33,7 @@ export default function GymFiles() {
     setLoading(false);
   }, [coachId]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch; screen rebuilt in T8-T13
   useEffect(() => { loadFiles(); }, [loadFiles]);
 
   const isPwa = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -42,7 +43,7 @@ export default function GymFiles() {
     if (!url) return;
     // En PWA window.open está bloqueado — navegar en la misma pestaña
     if (isPwa()) {
-      window.location.href = url;
+      window.location.assign(url);
     } else {
       window.open(url, '_blank');
     }
@@ -53,7 +54,7 @@ export default function GymFiles() {
     if (!url) return;
     // En PWA iOS el anchor download no funciona — usar location.href
     if (isPwa()) {
-      window.location.href = url;
+      window.location.assign(url);
     } else {
       const a = document.createElement('a');
       a.href = url;

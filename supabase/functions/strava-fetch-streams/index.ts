@@ -47,7 +47,6 @@ type Admin = ReturnType<typeof getAdminClient>;
 
 function logEvent(event: string, payload: Record<string, unknown> = {}) {
   try {
-    // eslint-disable-next-line no-console
     console.log(JSON.stringify({ event, ts: new Date().toISOString(), ...payload }));
   } catch {
     // no-op

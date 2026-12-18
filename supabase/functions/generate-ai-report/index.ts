@@ -213,7 +213,7 @@ Responde ÚNICAMENTE con un JSON con esta estructura exacta:
     });
 
     if (!aiResponse.ok) {
-      const errBody = await aiResponse.text();
+      await aiResponse.text();
       return new Response(JSON.stringify({ error: `Error de la IA: ${aiResponse.status}` }), {
         status: 502,
         headers: { ...corsHeaders, "Content-Type": "application/json" },

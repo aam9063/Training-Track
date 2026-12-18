@@ -21,7 +21,7 @@ function timeAgo(dateStr) {
   return `${Math.floor(diff / 86400)}d`;
 }
 
-const NotificationPanel = ({ accentColor = '#1A6BFF', isCoach = true }) => {
+const NotificationPanel = ({ accentColor = '#1A6BFF' }) => {
   const { user } = useAuth();
   const { unreadNotifications, markNotificationsRead } = useNotifications();
   const navigate = useNavigate();

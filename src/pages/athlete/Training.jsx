@@ -39,7 +39,6 @@ import {
 import { getCachedActivityByStravaId } from '../../services/stravaCacheService';
 import { getRPEEmoji, RPE_OPTIONS } from '../../services/rpeService';
 import { showSuccess, showError } from '../../lib/toast';
-import { inferTrainingType } from '../../lib/dateUtils';
 import RPEModal from '../../components/athlete/RPEModal';
 import SessionCompletionModal from '../../components/athlete/SessionCompletionModal';
 import useAthleteTestData from '../../hooks/useAthleteTestData';

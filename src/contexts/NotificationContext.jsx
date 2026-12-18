@@ -15,6 +15,7 @@ const NotificationContext = createContext(undefined);
 
 export function NotificationProvider({ children }) {
   const { user, profile } = useAuth();
+  const userId = user?.id;
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [activeConversationPartnerId, setActiveConversationPartnerId] = useState(null);
@@ -25,48 +26,50 @@ export function NotificationProvider({ children }) {
 
   // ─── Unread messages ───────────────────────────────────────────────────────
   const fetchUnreadCount = useCallback(async () => {
-    if (!user?.id) return;
+    if (!userId) return;
     try {
       const { count, error } = await supabase
         .from('chat_messages')
         .select('*', { count: 'exact', head: true })
-        .eq('receiver_id', user.id)
+        .eq('receiver_id', userId)
         .eq('read', false);
       if (!error) setUnreadMessages(count || 0);
     } catch (err) {
       console.error('Error fetching unread count:', err);
     }
-  }, [user?.id]);
+  }, [userId]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch; moves to TanStack Query in T16
   useEffect(() => { fetchUnreadCount(); }, [fetchUnreadCount]);
 
   // ─── Unread notifications ──────────────────────────────────────────────────
   const fetchUnreadNotifications = useCallback(async () => {
-    if (!user?.id) return;
+    if (!userId) return;
     try {
       const { count, error } = await supabase
         .from('notifications')
         .select('*', { count: 'exact', head: true })
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .is('read_at', null);
       if (!error) setUnreadNotifications(count || 0);
     } catch (err) {
       console.error('Error fetching unread notifications:', err);
     }
-  }, [user?.id]);
+  }, [userId]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch; moves to TanStack Query in T16
   useEffect(() => { fetchUnreadNotifications(); }, [fetchUnreadNotifications]);
 
   // Mark all notifications as read
   const markNotificationsRead = useCallback(async () => {
-    if (!user?.id || unreadNotifications === 0) return;
+    if (!userId || unreadNotifications === 0) return;
     setUnreadNotifications(0); // optimistic
     await supabase
       .from('notifications')
       .update({ read_at: new Date().toISOString() })
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .is('read_at', null);
-  }, [user?.id, unreadNotifications]);
+  }, [userId, unreadNotifications]);
 
   // ─── Keep ref in sync ─────────────────────────────────────────────────────
   useEffect(() => {
@@ -75,7 +78,7 @@ export function NotificationProvider({ children }) {
 
   // ─── Realtime subscriptions ───────────────────────────────────────────────
   useEffect(() => {
-    if (!user?.id) return;
+    if (!userId) return;
 
     const channels = [];
 
@@ -84,7 +87,7 @@ export function NotificationProvider({ children }) {
       .channel('global-chat-notifications')
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `receiver_id=eq.${user.id}` },
+        { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `receiver_id=eq.${userId}` },
         async (payload) => {
           const senderId = payload.new.sender_id;
           if (activePartnerRef.current === senderId) return;
@@ -108,7 +111,7 @@ export function NotificationProvider({ children }) {
       .channel('global-notifications')
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${user.id}` },
+        { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
         (payload) => {
           setUnreadNotifications((prev) => prev + 1);
           showInfo(payload.new.title);
@@ -123,7 +126,7 @@ export function NotificationProvider({ children }) {
         .channel('athlete-new-training')
         .on(
           'postgres_changes',
-          { event: 'INSERT', schema: 'public', table: 'training_sessions', filter: `athlete_id=eq.${user.id}` },
+          { event: 'INSERT', schema: 'public', table: 'training_sessions', filter: `athlete_id=eq.${userId}` },
           () => {} // notification now handled via notifications table trigger
         )
         .subscribe();
@@ -131,11 +134,12 @@ export function NotificationProvider({ children }) {
     }
 
     return () => { channels.forEach((ch) => supabase.removeChannel(ch)); };
-  }, [user?.id, profile?.role]);
+  }, [userId, profile?.role]);
 
   // ─── Push notification state ──────────────────────────────────────────────
   useEffect(() => {
-    if (!user?.id) { setPushState('loading'); return; }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- push state reset on logout; rebuilt in T16
+    if (!userId) { setPushState('loading'); return; }
     (async () => {
       if (!isStandaloneMode()) { setPushState('not-standalone'); return; }
       if (!isPushSupported()) { setPushState('unsupported'); return; }
@@ -144,7 +148,7 @@ export function NotificationProvider({ children }) {
       if (permission === 'granted') {
         const active = await hasActiveSubscription();
         if (active) {
-          await ensureSubscriptionForUser(user.id);
+          await ensureSubscriptionForUser(userId);
           setPushState('subscribed');
         } else {
           setPushState('prompt');
@@ -153,13 +157,13 @@ export function NotificationProvider({ children }) {
       }
       setPushState('prompt');
     })();
-  }, [user?.id]);
+  }, [userId]);
 
   const requestPushPermission = useCallback(async () => {
-    if (!user?.id) return;
-    const success = await subscribeToPush(user.id);
+    if (!userId) return;
+    const success = await subscribeToPush(userId);
     setPushState(success ? 'subscribed' : 'denied');
-  }, [user?.id]);
+  }, [userId]);
 
   const decrementUnread = useCallback((count = 1) => {
     setUnreadMessages((prev) => Math.max(0, prev - count));

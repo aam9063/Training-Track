@@ -57,11 +57,6 @@ const AthleteCalendar = () => {
     else setCalMonth(m => m + 1);
   };
   const goToToday = () => { setCalMonth(new Date().getMonth()); setCalYear(new Date().getFullYear()); };
-  const setCurrentDate = (d) => {
-    const date = typeof d === 'function' ? d(currentDate) : d;
-    setCalMonth(date.getMonth());
-    setCalYear(date.getFullYear());
-  };
 
   const loadData = useCallback(async () => {
     if (!profile?.id) { setLoading(false); return; }
@@ -99,7 +94,7 @@ const AthleteCalendar = () => {
 
   const [showEventModal, setShowEventModal] = useState(false);
   const [showDayModal, setShowDayModal] = useState(false);
-  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedDate] = useState(null);
   const [selectedEvent, setSelectedEvent] = useState(null);
 
   // Mobile selected day
@@ -165,16 +160,6 @@ const AthleteCalendar = () => {
     return a.getDate() === b.getDate() &&
       a.getMonth() === b.getMonth() &&
       a.getFullYear() === b.getFullYear();
-  };
-
-  const handleDateClick = (date, e) => {
-    if (!date) return;
-    if (e.target.closest('.event-pill')) return;
-    const dayEvents = getEventsForDate(date);
-    if (dayEvents.length > 0) {
-      setSelectedDate(date);
-      setShowDayModal(true);
-    }
   };
 
   const handleEventClick = (event, e) => {

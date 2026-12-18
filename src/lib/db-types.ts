@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "activities": {
                   Row: {
-                    "ai_eligible": boolean | null,"athlete_id": string,"avg_hr": number | null,"avg_pace_s_per_km": number | null,"avg_power_w": number | null,"avg_speed_mps": number | null,"cadence": number | null,"calories": number | null,"created_at": string,"distance_m": number | null,"duration_s": number | null,"elevation_gain_m": number | null,"fetched_at": string | null,"id": string,"max_hr": number | null,"name": string | null,"polyline": string | null,"provider": string,"provider_activity_id": string,"source": string,"sport": string,"started_at": string,"training_load": number | null,"updated_at": string
+                    "ai_eligible": boolean | null,"athlete_id": string,"avg_hr": number | null,"avg_pace_s_per_km": number | null,"avg_power_w": number | null,"avg_speed_mps": number | null,"cadence": number | null,"calories": number | null,"created_at": string,"distance_m": number | null,"duration_s": number | null,"elevation_gain_m": number | null,"fetched_at": string | null,"id": string,"max_hr": number | null,"name": string | null,"polyline": string | null,"provider": string,"provider_activity_id": string,"rpe": number | null,"source": string,"sport": string,"started_at": string,"training_load": number | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_eligible"?: never,"athlete_id": string,"avg_hr"?: number | null,"avg_pace_s_per_km"?: number | null,"avg_power_w"?: number | null,"avg_speed_mps"?: number | null,"cadence"?: number | null,"calories"?: number | null,"created_at"?: string,"distance_m"?: number | null,"duration_s"?: number | null,"elevation_gain_m"?: number | null,"fetched_at"?: string | null,"id"?: string,"max_hr"?: number | null,"name"?: string | null,"polyline"?: string | null,"provider": string,"provider_activity_id": string,"source": string,"sport": string,"started_at": string,"training_load"?: number | null,"updated_at"?: string
+                    "ai_eligible"?: never,"athlete_id": string,"avg_hr"?: number | null,"avg_pace_s_per_km"?: number | null,"avg_power_w"?: number | null,"avg_speed_mps"?: number | null,"cadence"?: number | null,"calories"?: number | null,"created_at"?: string,"distance_m"?: number | null,"duration_s"?: number | null,"elevation_gain_m"?: number | null,"fetched_at"?: string | null,"id"?: string,"max_hr"?: number | null,"name"?: string | null,"polyline"?: string | null,"provider": string,"provider_activity_id": string,"rpe"?: number | null,"source": string,"sport": string,"started_at": string,"training_load"?: number | null,"updated_at"?: string
                   }
                   Update: {
-                    "ai_eligible"?: never,"athlete_id"?: string,"avg_hr"?: number | null,"avg_pace_s_per_km"?: number | null,"avg_power_w"?: number | null,"avg_speed_mps"?: number | null,"cadence"?: number | null,"calories"?: number | null,"created_at"?: string,"distance_m"?: number | null,"duration_s"?: number | null,"elevation_gain_m"?: number | null,"fetched_at"?: string | null,"id"?: string,"max_hr"?: number | null,"name"?: string | null,"polyline"?: string | null,"provider"?: string,"provider_activity_id"?: string,"source"?: string,"sport"?: string,"started_at"?: string,"training_load"?: number | null,"updated_at"?: string
+                    "ai_eligible"?: never,"athlete_id"?: string,"avg_hr"?: number | null,"avg_pace_s_per_km"?: number | null,"avg_power_w"?: number | null,"avg_speed_mps"?: number | null,"cadence"?: number | null,"calories"?: number | null,"created_at"?: string,"distance_m"?: number | null,"duration_s"?: number | null,"elevation_gain_m"?: number | null,"fetched_at"?: string | null,"id"?: string,"max_hr"?: number | null,"name"?: string | null,"polyline"?: string | null,"provider"?: string,"provider_activity_id"?: string,"rpe"?: number | null,"source"?: string,"sport"?: string,"started_at"?: string,"training_load"?: number | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -129,14 +129,14 @@ isOneToOne: false
                   ]
                 },"athletes": {
                   Row: {
-                    "birth_date": string | null,"created_at": string,"first_name": string | null,"ftp_w": number | null,"height_cm": number | null,"hr_max": number | null,"id": string,"last_name": string | null,"locale": string,"onboarding_completed": boolean,"primary_sport": string | null,"push_subscription": Json | null,"resting_hr": number | null,"run_threshold_pace_s_per_km": number | null,"sex": string | null,"sports": (string)[],"timezone": string,"units": string,"updated_at": string,"weight_kg": number | null
+                    "birth_date": string | null,"created_at": string,"first_name": string | null,"ftp_w": number | null,"goal_date": string | null,"goal_name": string | null,"goal_time_s": number | null,"height_cm": number | null,"hr_max": number | null,"id": string,"last_name": string | null,"locale": string,"onboarding_completed": boolean,"primary_sport": string | null,"push_subscription": Json | null,"resting_hr": number | null,"run_threshold_pace_s_per_km": number | null,"sex": string | null,"sports": (string)[],"threshold_hr": number | null,"timezone": string,"units": string,"updated_at": string,"weight_kg": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "birth_date"?: string | null,"created_at"?: string,"first_name"?: string | null,"ftp_w"?: number | null,"height_cm"?: number | null,"hr_max"?: number | null,"id": string,"last_name"?: string | null,"locale"?: string,"onboarding_completed"?: boolean,"primary_sport"?: string | null,"push_subscription"?: Json | null,"resting_hr"?: number | null,"run_threshold_pace_s_per_km"?: number | null,"sex"?: string | null,"sports"?: (string)[],"timezone"?: string,"units"?: string,"updated_at"?: string,"weight_kg"?: number | null
+                    "birth_date"?: string | null,"created_at"?: string,"first_name"?: string | null,"ftp_w"?: number | null,"goal_date"?: string | null,"goal_name"?: string | null,"goal_time_s"?: number | null,"height_cm"?: number | null,"hr_max"?: number | null,"id": string,"last_name"?: string | null,"locale"?: string,"onboarding_completed"?: boolean,"primary_sport"?: string | null,"push_subscription"?: Json | null,"resting_hr"?: number | null,"run_threshold_pace_s_per_km"?: number | null,"sex"?: string | null,"sports"?: (string)[],"threshold_hr"?: number | null,"timezone"?: string,"units"?: string,"updated_at"?: string,"weight_kg"?: number | null
                   }
                   Update: {
-                    "birth_date"?: string | null,"created_at"?: string,"first_name"?: string | null,"ftp_w"?: number | null,"height_cm"?: number | null,"hr_max"?: number | null,"id"?: string,"last_name"?: string | null,"locale"?: string,"onboarding_completed"?: boolean,"primary_sport"?: string | null,"push_subscription"?: Json | null,"resting_hr"?: number | null,"run_threshold_pace_s_per_km"?: number | null,"sex"?: string | null,"sports"?: (string)[],"timezone"?: string,"units"?: string,"updated_at"?: string,"weight_kg"?: number | null
+                    "birth_date"?: string | null,"created_at"?: string,"first_name"?: string | null,"ftp_w"?: number | null,"goal_date"?: string | null,"goal_name"?: string | null,"goal_time_s"?: number | null,"height_cm"?: number | null,"hr_max"?: number | null,"id"?: string,"last_name"?: string | null,"locale"?: string,"onboarding_completed"?: boolean,"primary_sport"?: string | null,"push_subscription"?: Json | null,"resting_hr"?: number | null,"run_threshold_pace_s_per_km"?: number | null,"sex"?: string | null,"sports"?: (string)[],"threshold_hr"?: number | null,"timezone"?: string,"units"?: string,"updated_at"?: string,"weight_kg"?: number | null
                   }
                   Relationships: [
                     
@@ -405,6 +405,11 @@ isOneToOne: false
           Functions: {
             "purge_expired_strava_cache":
 { Args: { "p_athlete_id"?: string }; Returns: Json
+                           },
+"search_kb_chunks":
+{ Args: { "p_lang"?: string,"p_limit"?: number,"p_max_duration_min"?: number,"p_phase"?: string,"p_query"?: unknown,"p_sport"?: string,"p_text"?: string }; Returns: {
+              "chunk_id": string,"content": string,"contraindications": (string)[],"cues": Json,"duration_min": number,"equipment": (string)[],"intensity": string,"name": string,"phase": string,"purpose": string,"score": number,"session_id": string,"slug": string,"sport": string,"steps": Json,"summary": string
+            }[]
                            }
           }
           Enums: {

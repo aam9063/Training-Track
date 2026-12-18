@@ -7,13 +7,9 @@ export interface ActivityMapProps {
 
 /**
  * Route map of the activity (Mapbox GL, same polyline decoding as the legacy map).
- * Rendered only when the activity carries a polyline.
+ * Rendered inside the mint route card only when the activity carries a polyline.
  */
 export default function ActivityMap({ polyline, title }: ActivityMapProps) {
   const { mapContainerRef } = useMapbox(polyline, false)
-  return (
-    <section aria-label={title} className="overflow-hidden rounded-panel bg-paper shadow-scene">
-      <div ref={mapContainerRef} className="h-56 w-full md:h-72" />
-    </section>
-  )
+  return <div ref={mapContainerRef} role="region" aria-label={title} className="h-64 w-full lg:h-96" />
 }

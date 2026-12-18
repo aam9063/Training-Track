@@ -1,6 +1,6 @@
 import { useI18n } from '../../../shared/i18n'
 import { cx } from '../../../shared/ui'
-import { formatWeekday, parseIso, weekDays } from '../model/dates'
+import { formatWeekday, formatWeekdayLetter, parseIso, weekDays } from '../model/dates'
 import type { SessionWithState } from '../model/matching'
 
 export interface WeekStripProps {
@@ -11,12 +11,13 @@ export interface WeekStripProps {
   onSelect: (date: string) => void
 }
 
+/** Mobile week strip: letter, day number and a dot for days with sessions; the selected day is a dark tile. */
 export function WeekStrip({ anchor, selected, today, byDate, onSelect }: WeekStripProps) {
   const { t, locale } = useI18n()
   const days = weekDays(anchor)
 
   return (
-    <nav aria-label={t('calendar.title')} className="flex items-center justify-between gap-1 rounded-panel bg-paper p-1.5 shadow-scene">
+    <nav aria-label={t('calendar.weekStrip')} className="flex items-stretch justify-between gap-1 rounded-panel bg-paper p-2 shadow-scene">
       {days.map((iso) => {
         const count = (byDate.get(iso) ?? []).length
         const isSelected = iso === selected
@@ -27,19 +28,17 @@ export function WeekStrip({ anchor, selected, today, byDate, onSelect }: WeekStr
             type="button"
             onClick={() => onSelect(iso)}
             aria-pressed={isSelected}
+            aria-current={isToday ? 'date' : undefined}
             aria-label={`${parseIso(iso).getDate()} ${formatWeekday(iso, locale)}${count > 0 ? ` · ${t('calendar.sessionsCount', { count })}` : ''}`}
             className={cx(
-              'flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-nav px-1 py-2 text-sm transition-colors',
+              'flex min-h-20 flex-1 flex-col items-center justify-center gap-1 rounded-nav px-1 py-2 transition-colors',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-              isSelected ? 'bg-accent-surface text-accent-strong' : 'text-ink-soft hover:bg-sunken',
+              isSelected ? 'bg-forest text-on-accent' : 'text-ink hover:bg-sunken',
             )}
           >
-            <span className="text-[10px] font-medium uppercase text-ink-muted">{formatWeekday(iso, locale).slice(0, 2)}</span>
-            <span className={cx('num text-sm font-semibold', isToday && 'text-accent-strong')}>{parseIso(iso).getDate()}</span>
-            <span
-              aria-hidden
-              className={cx('size-1.5 rounded-full', count === 0 ? 'bg-transparent' : isSelected ? 'bg-accent-strong' : 'bg-accent')}
-            />
+            <span className="text-xs font-semibold">{formatWeekdayLetter(iso, locale)}</span>
+            <span className={cx('num text-xl font-bold', isToday && !isSelected && 'text-accent-strong')}>{parseIso(iso).getDate()}</span>
+            <span aria-hidden className={cx('size-1.5 rounded-full', count === 0 ? 'bg-transparent' : isSelected ? 'bg-accent' : 'bg-accent-strong')} />
           </button>
         )
       })}

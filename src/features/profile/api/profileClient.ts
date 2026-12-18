@@ -15,12 +15,14 @@ export class ProfileClientError extends Error {
 interface DbResult {
   data: unknown
   error: { message?: string } | null
+  count?: number | null
 }
 
 export interface ProfileBuilder extends PromiseLike<DbResult> {
-  select(columns: string): ProfileBuilder
+  select(columns: string, options?: { count?: 'exact'; head?: boolean }): ProfileBuilder
   update(values: Record<string, unknown>): ProfileBuilder
   eq(column: string, value: string): ProfileBuilder
+  in(column: string, values: readonly string[]): ProfileBuilder
   order(column: string, options?: { ascending?: boolean }): ProfileBuilder
   limit(count: number): ProfileBuilder
   single(): PromiseLike<DbResult>
@@ -31,11 +33,12 @@ export interface ProfileDb {
   from(table: string): ProfileBuilder
 }
 
-const METHODS = ['select', 'update', 'eq', 'order', 'limit', 'single', 'maybeSingle'] as const
+// supabase-js `from()` returns a query builder: filters (eq, order…) and `then` only exist after
+// select()/update(), so only the entry points are checked here.
+const METHODS = ['select', 'update'] as const
 
 function isBuilder(value: unknown): value is ProfileBuilder {
   if (typeof value !== 'object' || value === null) return false
-  if (typeof Reflect.get(value, 'then') !== 'function') return false
   return METHODS.every((method) => typeof Reflect.get(value, method) === 'function')
 }
 
@@ -96,6 +99,11 @@ export interface AthleteProfileData {
   units: 'metric' | 'imperial'
   locale: 'es' | 'en'
   timezone: string
+  /** Lactate threshold heart rate (bpm). */
+  thresholdHr: number | null
+  goalName: string | null
+  goalDate: string | null
+  goalTimeS: number | null
 }
 
 export interface ProfilePatch {
@@ -114,6 +122,10 @@ export interface ProfilePatch {
   units?: 'metric' | 'imperial'
   locale?: 'es' | 'en'
   timezone?: string
+  threshold_hr?: number | null
+  goal_name?: string | null
+  goal_date?: string | null
+  goal_time_s?: number | null
 }
 
 export interface ConnectionRow {
@@ -121,6 +133,8 @@ export interface ConnectionRow {
   status: 'active' | 'revoked' | 'error' | 'expired'
   lastSyncAt: string | null
   externalUserId: string | null
+  /** Strava: number of display-only activities imported, when known. */
+  activityCount: number | null
 }
 
 export interface RecentAnalysis {
@@ -152,7 +166,7 @@ export interface ProfileClient {
 }
 
 const PROFILE_COLUMNS =
-  'first_name,last_name,birth_date,sex,weight_kg,height_cm,sports,primary_sport,hr_max,resting_hr,ftp_w,run_threshold_pace_s_per_km,units,locale,timezone'
+  'first_name,last_name,birth_date,sex,weight_kg,height_cm,sports,primary_sport,hr_max,resting_hr,ftp_w,run_threshold_pace_s_per_km,units,locale,timezone,threshold_hr,goal_name,goal_date,goal_time_s'
 
 const SPORTS: readonly SportOption[] = ['running', 'cycling', 'strength', 'triathlon']
 
@@ -174,6 +188,10 @@ export function toProfileData(row: Record<string, unknown>): AthleteProfileData 
     units: row.units === 'imperial' ? 'imperial' : 'metric',
     locale: row.locale === 'en' ? 'en' : 'es',
     timezone: str(row.timezone, 'Europe/Madrid'),
+    thresholdHr: numOrNull(row.threshold_hr),
+    goalName: strOrNull(row.goal_name),
+    goalDate: strOrNull(row.goal_date),
+    goalTimeS: numOrNull(row.goal_time_s),
   }
 }
 
@@ -186,6 +204,7 @@ function toConnection(row: Record<string, unknown>): ConnectionRow | null {
     status: status === 'revoked' || status === 'error' || status === 'expired' ? status : 'active',
     lastSyncAt: strOrNull(row.last_sync_at),
     externalUserId: strOrNull(row.external_user_id),
+    activityCount: null,
   }
 }
 
@@ -247,7 +266,21 @@ export function createProfileClient(db: ProfileDb, options: ProfileClientOptions
       const data = records(
         unwrap(await db.from('connections').select('provider,status,last_sync_at,external_user_id').eq('athlete_id', athleteId), 'connections'),
       )
-      return data.map(toConnection).filter((c): c is ConnectionRow => c !== null)
+      const connections = data.map(toConnection).filter((c): c is ConnectionRow => c !== null)
+      const strava = connections.find((c) => c.provider === 'strava' && c.status === 'active')
+      if (strava) {
+        try {
+          const counted = await db
+            .from('activities')
+            .select('id', { count: 'exact', head: true })
+            .eq('athlete_id', athleteId)
+            .eq('source', 'strava_display')
+          strava.activityCount = counted.error ? null : (counted.count ?? null)
+        } catch {
+          strava.activityCount = null
+        }
+      }
+      return connections
     },
 
     async loadRecentAnalyses(athleteId, limit = 10) {
@@ -262,7 +295,23 @@ export function createProfileClient(db: ProfileDb, options: ProfileClientOptions
           'analyses',
         ),
       )
-      return rows.map(toAnalysis)
+      const analyses = rows.map(toAnalysis)
+      const ids = [...new Set(analyses.map((a) => a.activityId).filter(Boolean))]
+      if (ids.length === 0) return analyses
+      try {
+        const activities = records(
+          unwrap(await db.from('activities').select('id,name,sport,started_at').eq('athlete_id', athleteId).in('id', ids), 'activities'),
+        )
+        const byId = new Map(activities.map((a) => [str(a.id), a]))
+        return analyses.map((analysis) => {
+          const activity = byId.get(analysis.activityId)
+          return activity
+            ? { ...analysis, activityName: strOrNull(activity.name), sport: strOrNull(activity.sport), startedAt: strOrNull(activity.started_at) }
+            : analysis
+        })
+      } catch {
+        return analyses
+      }
     },
 
     async exportData(athleteId) {

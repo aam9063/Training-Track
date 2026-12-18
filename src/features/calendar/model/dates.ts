@@ -88,3 +88,52 @@ export function formatMonthYear(iso: string, locale: 'es' | 'en'): string {
 export function formatWeekday(iso: string, locale: 'es' | 'en'): string {
   return parseIso(iso).toLocaleDateString(locale === 'es' ? 'es-ES' : 'en-GB', { weekday: 'short' })
 }
+
+function tag(locale: 'es' | 'en'): string {
+  return locale === 'es' ? 'es-ES' : 'en-GB'
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1)
+}
+
+/** Weeks of the month grid, dropping a trailing week that is entirely in the next month. */
+export function monthWeeks(iso: string): string[][] {
+  return monthMatrix(iso).filter((week) => week.some((day) => isSameMonth(day, iso)))
+}
+
+/** `Diciembre` */
+export function formatMonthName(iso: string, locale: 'es' | 'en'): string {
+  return capitalize(parseIso(iso).toLocaleDateString(tag(locale), { month: 'long' }))
+}
+
+/** `Diciembre 2026` */
+export function formatMonthTitle(iso: string, locale: 'es' | 'en'): string {
+  return `${formatMonthName(iso, locale)} ${parseIso(iso).getFullYear()}`
+}
+
+/** Column label: `Lun`, `Mar`, `Mié` / `Mon`, `Tue`. */
+export function formatWeekdayLabel(iso: string, locale: 'es' | 'en'): string {
+  return capitalize(formatWeekday(iso, locale).replace(/\.$/, ''))
+}
+
+/** One-letter weekday: `L M X J V S D` / `M T W T F S S`. */
+export function formatWeekdayLetter(iso: string, locale: 'es' | 'en'): string {
+  return parseIso(iso).toLocaleDateString(tag(locale), { weekday: 'narrow' }).toLocaleUpperCase()
+}
+
+/** `martes 15` / `Tuesday 15` */
+export function formatWeekdayLongDay(iso: string, locale: 'es' | 'en'): string {
+  const date = parseIso(iso)
+  return `${date.toLocaleDateString(tag(locale), { weekday: 'long' })} ${date.getDate()}`
+}
+
+/** `13 de diciembre` / `13 December` */
+export function formatDayLongMonth(iso: string, locale: 'es' | 'en'): string {
+  return parseIso(iso).toLocaleDateString(tag(locale), { day: 'numeric', month: 'long' })
+}
+
+/** Whole days from `a` to `b` (local ISO days). */
+export function daysBetween(a: string, b: string): number {
+  return Math.round((parseIso(b).getTime() - parseIso(a).getTime()) / 86_400_000)
+}

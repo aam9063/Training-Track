@@ -20,6 +20,7 @@ interface DbResult {
 
 export interface ActivityBuilder extends PromiseLike<DbResult> {
   select(columns: string): ActivityBuilder
+  update(values: Record<string, unknown>): ActivityBuilder
   eq(column: string, value: string): ActivityBuilder
   single(): PromiseLike<DbResult>
   maybeSingle(): PromiseLike<DbResult>
@@ -29,11 +30,12 @@ export interface ActivityDb {
   from(table: 'activities' | 'activity_streams'): ActivityBuilder
 }
 
-const METHODS = ['select', 'eq', 'single', 'maybeSingle'] as const
+// supabase-js `from()` returns a query builder: filters (eq, order…) and `then` only exist after
+// select()/update(), so only the entry points are checked here.
+const METHODS = ['select', 'update'] as const
 
 function isBuilder(value: unknown): value is ActivityBuilder {
   if (typeof value !== 'object' || value === null) return false
-  if (typeof Reflect.get(value, 'then') !== 'function') return false
   return METHODS.every((method) => typeof Reflect.get(value, method) === 'function')
 }
 
@@ -66,6 +68,17 @@ export interface ActivityDetail {
   polyline: string | null
   source: string
   aiEligible: boolean
+  cadence: number | null
+  /** Perceived effort 1-10 recorded by the athlete. */
+  rpe: number | null
+}
+
+/** Raw sample streams of an activity (same index = same instant). */
+export interface StreamSeries {
+  timeS: number[]
+  velocityMps: number[]
+  heartrate: number[]
+  distanceM: number[]
 }
 
 export interface AnalysisPayload {
@@ -83,6 +96,10 @@ export type AnalysisOutcome =
 export interface ActivityClient {
   fetchActivity(athleteId: string, activityId: string): Promise<ActivityDetail | null>
   fetchAnalysis(activityId: string): Promise<AnalysisOutcome>
+  /** Pace/HR streams for the chart; null when the activity has none. */
+  fetchStreams?(athleteId: string, activityId: string): Promise<StreamSeries | null>
+  /** Saves `activities.rpe` (null clears it) for the athlete's own activity. */
+  saveRpe?(athleteId: string, activityId: string, rpe: number | null): Promise<void>
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -102,7 +119,11 @@ function num(value: unknown): number | null {
 }
 
 const ACTIVITY_COLUMNS =
-  'id,name,sport,started_at,duration_s,distance_m,elevation_gain_m,avg_hr,max_hr,avg_power_w,avg_pace_s_per_km,training_load,polyline,source,ai_eligible'
+  'id,name,sport,started_at,duration_s,distance_m,elevation_gain_m,avg_hr,max_hr,avg_power_w,avg_pace_s_per_km,training_load,polyline,source,ai_eligible,cadence,rpe'
+
+function numbers(value: unknown): number[] {
+  return Array.isArray(value) ? value.map((v) => (typeof v === 'number' && Number.isFinite(v) ? v : Number.NaN)) : []
+}
 
 function toDetail(row: Record<string, unknown>): ActivityDetail {
   return {
@@ -121,6 +142,8 @@ function toDetail(row: Record<string, unknown>): ActivityDetail {
     polyline: strOrNull(row.polyline),
     source: str(row.source) || 'intervals_icu',
     aiEligible: row.ai_eligible === true,
+    cadence: num(row.cadence),
+    rpe: num(row.rpe),
   }
 }
 
@@ -141,6 +164,30 @@ export function createActivityClient(db: ActivityDb, options: ActivityClientOpti
       if (result.error) throw new ActivityClientError(result.error.message ?? 'query failed', 'activities')
       const data = result.data
       return isRecord(data) ? toDetail(data) : null
+    },
+
+    async fetchStreams(athleteId, activityId) {
+      const result = await db
+        .from('activity_streams')
+        .select('time_s,velocity_mps,heartrate,distance_m')
+        .eq('activity_id', activityId)
+        .eq('athlete_id', athleteId)
+        .maybeSingle()
+      if (result.error) throw new ActivityClientError(result.error.message ?? 'query failed', 'activity_streams')
+      const data = result.data
+      if (!isRecord(data)) return null
+      const series: StreamSeries = {
+        timeS: numbers(data.time_s),
+        velocityMps: numbers(data.velocity_mps),
+        heartrate: numbers(data.heartrate),
+        distanceM: numbers(data.distance_m),
+      }
+      return series.velocityMps.length > 1 || series.heartrate.length > 1 ? series : null
+    },
+
+    async saveRpe(athleteId, activityId, rpe) {
+      const result = await db.from('activities').update({ rpe }).eq('id', activityId).eq('athlete_id', athleteId).select('id').single()
+      if (result.error) throw new ActivityClientError(result.error.message ?? 'update failed', 'activities')
     },
 
     async fetchAnalysis(activityId) {

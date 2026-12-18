@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Composer } from './Composer'
 import type { DictationEnv, Recognition, RecognitionErrorEvent, RecognitionEvent, RecorderLike } from '../model/dictation'
 
@@ -98,7 +98,7 @@ describe('DictationButton', () => {
     expect(screen.queryByRole('button', { name: 'Dictar' })).toBeNull()
   })
 
-  it('writes the live transcript after the existing text, keeps it editable and never sends it by itself', () => {
+  it('opens the review card with the live transcript after the existing text, keeps it editable and never sends it by itself', () => {
     const onSend = vi.fn()
     render(<Harness dictationEnv={env({ Recognition: FakeRecognition })} initial="Mañana" onSend={onSend} />)
     fireEvent.click(screen.getByRole('button', { name: 'Dictar' }))
@@ -106,22 +106,45 @@ describe('DictationButton', () => {
     expect(recognition).toMatchObject({ started: true, lang: 'es-ES', continuous: true, interimResults: true })
     expect(screen.getByRole('button', { name: 'Terminar dictado' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('status')).toHaveTextContent('Escuchando')
+    expect(screen.getByRole('region', { name: 'Transcrito · revisa antes de enviar' })).toBeInTheDocument()
 
-    const textarea = screen.getByRole('textbox', { name: 'Mensaje para el asistente' })
+    const review = screen.getByRole('textbox', { name: 'Texto dictado' })
     act(() => recognition?.emit([['quiero rodar', false]]))
-    expect(textarea).toHaveValue('Mañana quiero rodar')
+    expect(review).toHaveValue('Mañana quiero rodar')
     act(() => recognition?.emit([['quiero rodar ', true], ['una hora', false]]))
-    expect(textarea).toHaveValue('Mañana quiero rodar una hora')
+    expect(review).toHaveValue('Mañana quiero rodar una hora')
 
     fireEvent.click(screen.getByRole('button', { name: 'Terminar dictado' }))
     expect(recognition?.stopped).toBe(true)
     expect(screen.getByRole('button', { name: 'Dictar' })).toHaveAttribute('aria-pressed', 'false')
-    fireEvent.change(textarea, { target: { value: 'Mañana quiero rodar una hora suave' } })
-    expect(textarea).toHaveValue('Mañana quiero rodar una hora suave')
+    fireEvent.change(review, { target: { value: 'Mañana quiero rodar una hora suave' } })
+    expect(review).toHaveValue('Mañana quiero rodar una hora suave')
     expect(onSend).not.toHaveBeenCalled()
+
+    fireEvent.click(within(screen.getByRole('region', { name: 'Transcrito · revisa antes de enviar' })).getByRole('button', { name: 'Enviar' }))
+    expect(onSend).toHaveBeenCalledWith('Mañana quiero rodar una hora suave')
+    expect(screen.queryByRole('region', { name: 'Transcrito · revisa antes de enviar' })).toBeNull()
   })
 
-  it('falls back to MediaRecorder and inserts the server transcript when the Speech API is missing', async () => {
+  it('records again from an empty review and closes it back into the message box', async () => {
+    render(<Harness dictationEnv={env({ Recognition: FakeRecognition })} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Dictar' }))
+    act(() => FakeRecognition.instances[0]?.emit([['primera toma', true]]))
+    fireEvent.click(screen.getByRole('button', { name: 'Terminar dictado' }))
+    expect(screen.getByRole('textbox', { name: 'Texto dictado' })).toHaveValue('primera toma')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Volver a grabar' }))
+    expect(screen.getByRole('textbox', { name: 'Texto dictado' })).toHaveValue('')
+    await waitFor(() => expect(FakeRecognition.instances).toHaveLength(2))
+    act(() => FakeRecognition.instances[1]?.emit([['segunda toma', true]]))
+    expect(screen.getByRole('textbox', { name: 'Texto dictado' })).toHaveValue('segunda toma')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar y pasar el texto al cuadro de mensaje' }))
+    expect(screen.queryByRole('textbox', { name: 'Texto dictado' })).toBeNull()
+    expect(screen.getByRole('textbox', { name: 'Mensaje para el asistente' })).toHaveValue('segunda toma')
+  })
+
+  it('falls back to MediaRecorder and puts the server transcript in the review card', async () => {
     const transcribe = vi.fn(async () => 'cómo voy esta semana')
     render(
       <Harness
@@ -134,7 +157,7 @@ describe('DictationButton', () => {
     fireEvent.click(mic)
     await waitFor(() => expect(screen.getByRole('button', { name: 'Terminar dictado' })).toBeInTheDocument())
     fireEvent.click(screen.getByRole('button', { name: 'Terminar dictado' }))
-    await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('cómo voy esta semana'))
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Texto dictado' })).toHaveValue('cómo voy esta semana'))
     expect(transcribe).toHaveBeenCalledWith({ base64: btoa('voice'), mimeType: 'audio/webm' })
     expect(stopTrack).toHaveBeenCalled()
   })

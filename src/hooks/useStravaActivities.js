@@ -1,13 +1,17 @@
 import { useState, useEffect } from 'react';
 import {
-  isStravaConnected,
-  getStravaActivityDetail,
+  fetchStravaActivityDetail,
   formatStravaActivity,
-  loadStravaTokens,
+  getStravaConnection,
 } from '../services/stravaService';
 import { getActivitiesRPE, saveActivityRPE } from '../services/rpeService';
-import { getCachedActivities } from '../services/stravaCacheService';
+import { getCachedActivities, getCachedActivityByStravaId } from '../services/stravaCacheService';
 import { incrementalSync } from '../services/stravaSyncService';
+
+const sortAndFormat = (activities) =>
+  [...activities]
+    .sort((a, b) => new Date(b.start_date) - new Date(a.start_date))
+    .map(formatStravaActivity);
 
 export default function useStravaActivities(profileId) {
   const [stravaConnected, setStravaConnected] = useState(false);
@@ -21,47 +25,29 @@ export default function useStravaActivities(profileId) {
   useEffect(() => {
     const checkStrava = async () => {
       if (!profileId) return;
-      const { connected } = await loadStravaTokens(profileId);
-      const isConnected = connected || isStravaConnected();
-      setStravaConnected(isConnected);
+      const { connected } = await getStravaConnection(profileId);
+      setStravaConnected(connected);
+      if (!connected) return;
 
-      if (isConnected) {
-        setLoadingStrava(true);
-        try {
-          // Step 1: Load from cache immediately (fast, no API call)
-          const cached = await getCachedActivities(profileId, { limit: 50 });
-          if (cached.length > 0) {
-            const sorted = cached
-              .sort((a, b) => new Date(b.start_date) - new Date(a.start_date))
-              .map(formatStravaActivity);
-            setStravaActivities(sorted);
+      setLoadingStrava(true);
+      try {
+        const showCached = async () => {
+          const sorted = sortAndFormat(await getCachedActivities(profileId, { limit: 50 }));
+          setStravaActivities(sorted);
+          const { data: rpeMap } = await getActivitiesRPE(profileId, sorted.map((a) => String(a.id)));
+          setActivitiesRPE(rpeMap || {});
+          return sorted.length;
+        };
 
-            const ids = sorted.map((a) => String(a.id));
-            const { data: rpeMap } = await getActivitiesRPE(profileId, ids);
-            setActivitiesRPE(rpeMap || {});
-            setLoadingStrava(false);
-          }
+        const cachedCount = await showCached();
+        if (cachedCount > 0) setLoadingStrava(false);
 
-          // Step 2: Incremental sync in background (fetch only new)
-          const { newCount } = await incrementalSync(profileId);
-
-          // Step 3: If new activities or empty cache, refresh from cache
-          if (newCount > 0 || cached.length === 0) {
-            const fresh = await getCachedActivities(profileId, { limit: 50 });
-            const sorted = fresh
-              .sort((a, b) => new Date(b.start_date) - new Date(a.start_date))
-              .map(formatStravaActivity);
-            setStravaActivities(sorted);
-
-            const ids = sorted.map((a) => String(a.id));
-            const { data: rpeMap } = await getActivitiesRPE(profileId, ids);
-            setActivitiesRPE(rpeMap || {});
-          }
-        } catch (err) {
-          console.error('Error loading Strava activities:', err);
-        }
-        setLoadingStrava(false);
+        const { newCount } = await incrementalSync(profileId);
+        if (newCount > 0 || cachedCount === 0) await showCached();
+      } catch (err) {
+        console.error('Error loading Strava activities:', err);
       }
+      setLoadingStrava(false);
     };
     checkStrava();
   }, [profileId]);
@@ -69,18 +55,18 @@ export default function useStravaActivities(profileId) {
   const loadActivityDetail = async (activity) => {
     setSelectedActivity({ ...activity, loading: true });
     try {
-      const { data, error: detailError } = await getStravaActivityDetail(activity.id);
-      if (detailError) throw detailError;
+      const { error: detailError } = await fetchStravaActivityDetail(activity.internal_id);
+      if (detailError) throw new Error(detailError.code);
+      const fresh = await getCachedActivityByStravaId(profileId, activity.id);
       setSelectedActivity({
         ...activity,
+        ...(fresh ? formatStravaActivity(fresh) : {}),
         loading: false,
-        laps: data.laps || [],
-        splits_metric: data.splits_metric || [],
-        segment_efforts: data.segment_efforts || [],
-        description: data.description,
-        calories: data.calories,
-        device_name: data.device_name,
-        polyline: data.map?.polyline || data.map?.summary_polyline,
+        laps: [],
+        splits_metric: [],
+        segment_efforts: [],
+        calories: fresh?.calories ?? activity.calories,
+        polyline: fresh?.polyline ?? activity.map?.summary_polyline ?? null,
       });
     } catch (err) {
       console.error('Error loading activity details:', err);

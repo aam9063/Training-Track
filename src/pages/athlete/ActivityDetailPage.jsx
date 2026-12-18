@@ -3,17 +3,17 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { FiLoader } from 'react-icons/fi';
 import { useAuth } from '../../contexts/AuthContext';
 import {
+  fetchStravaActivityDetail,
   formatStravaActivity,
-  getStravaActivityDetail,
 } from '../../services/stravaService';
 import { getCachedActivityByStravaId } from '../../services/stravaCacheService';
 import StravaActivityDetail from '../../components/common/StravaActivityDetail';
 
 /**
- * Full-page Strava activity detail for athletes (dependent + independent
- * both route here from /athlete/activity/:activityId). The :activityId
- * param is the Strava bigint id (`strava_id`) — same value exposed as
- * `activity.id` by `formatStravaActivity`.
+ * Full-page Strava activity detail (display only) at /athlete/activity/:activityId.
+ * The :activityId param is the Strava activity id (`activities.provider_activity_id`),
+ * the value exposed as `activity.id` by `formatStravaActivity`. Only rows fetched in
+ * the last 7 days are shown; the route and streams are refreshed server-side.
  */
 export default function ActivityDetailPage() {
   const { activityId } = useParams();
@@ -33,8 +33,6 @@ export default function ActivityDetailPage() {
       setNotFound(false);
 
       try {
-        // 1) Base row from cache — gives us internal_id (UUID) which the
-        // streams chart needs.
         const cached = await getCachedActivityByStravaId(profile.id, activityId);
         if (!cached) {
           if (!cancelled) {
@@ -47,26 +45,18 @@ export default function ActivityDetailPage() {
         const baseFormatted = formatStravaActivity(cached);
         if (!cancelled) setActivity({ ...baseFormatted, loading: true });
 
-        // 2) Detail from Strava API proxy.
-        const { data, error } = await getStravaActivityDetail(activityId);
+        const { error } = await fetchStravaActivityDetail(cached.internal_id);
+        if (cancelled) return;
+        const fresh = error ? null : await getCachedActivityByStravaId(profile.id, activityId);
         if (cancelled) return;
 
-        if (error) {
-          // Even without detail we can render the core stats from cache.
-          setActivity({ ...baseFormatted, loading: false });
-        } else {
-          setActivity({
-            ...baseFormatted,
-            loading: false,
-            laps: data.laps || [],
-            splits_metric: data.splits_metric || [],
-            segment_efforts: data.segment_efforts || [],
-            description: data.description,
-            calories: data.calories,
-            device_name: data.device_name,
-            polyline: data.map?.polyline || data.map?.summary_polyline,
-          });
-        }
+        const row = fresh || cached;
+        setActivity({
+          ...formatStravaActivity(row),
+          loading: false,
+          calories: row.calories,
+          polyline: row.polyline || null,
+        });
       } catch (err) {
         console.error('Error loading activity detail:', err);
         if (!cancelled) setNotFound(true);

@@ -78,3 +78,6 @@ backend = "postgres"
 
 [functions.intervals-webhook]
 verify_jwt = false
+
+[functions.strava-webhook]
+verify_jwt = false

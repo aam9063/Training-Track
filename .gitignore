@@ -39,3 +39,6 @@ supabase/.branches/*
 # Playwright artefacts
 test-results/
 playwright-report/
+
+# Deno lockfile from ad-hoc deno check runs
+deno.lock

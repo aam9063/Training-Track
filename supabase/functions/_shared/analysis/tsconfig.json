@@ -1,0 +1,23 @@
+{
+  // Strict type check of the analysis module and the activity-analysis handler under Node typings
+  // (the root tsconfig only covers src/). Run: npx tsc -p supabase/functions/_shared/analysis/tsconfig.json
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": false,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "types": ["vitest/globals"],
+    "paths": {
+      "npm:zod@^4.3.6": ["../../../../node_modules/zod"]
+    }
+  },
+  "include": ["./**/*.ts", "../../activity-analysis/handler*.ts"]
+}

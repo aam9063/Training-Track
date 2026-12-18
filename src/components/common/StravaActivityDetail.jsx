@@ -103,10 +103,8 @@ export default function StravaActivityDetail({
     activity?.loading
   );
 
-  // NOTE: `activity.id` coming from cached rows is the Strava bigint id.
-  // The `strava_activity_streams.activity_id` column is a UUID FK to
-  // `strava_activities.id`. We must pass the internal UUID here, not the
-  // Strava id, or PostgREST errors with "invalid input syntax for type uuid".
+  // `activity.id` is the Strava id; `activity_streams.activity_id` is the
+  // `activities.id` uuid, exposed as `activity.internal_id`.
   const { streams, loading: streamsLoading, error: streamsError } = useActivityStreams(
     activity && !activity.loading ? activity.internal_id : null,
     { athleteId, canBackfill: canBackfillStreams }

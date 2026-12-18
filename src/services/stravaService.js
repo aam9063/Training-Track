@@ -1,356 +1,109 @@
 /**
- * Strava API Integration Service
- * Handles OAuth2 flow and activity synchronization
- * Tokens are stored in Supabase (devices table) for persistence across sessions
+ * Strava integration (display-only, decision D1).
+ *
+ * The browser never holds Strava tokens: linking, imports and disconnect go through the
+ * `strava-token-exchange` and `strava-fetch-streams` edge functions with the user's Supabase JWT.
+ * Activities are read from the `activities` table (provider 'strava', source 'strava_display'),
+ * which is never sent to the AI layer, and only rows fetched in the last 7 days are shown
+ * (Strava API Policy 6.2).
  */
 
 import { supabase } from '../lib/supabase';
 
-const STRAVA_CLIENT_ID = import.meta.env.VITE_STRAVA_CLIENT_ID;
-const STRAVA_REDIRECT_URI = `${window.location.origin}/athlete/devices`;
-
-const STRAVA_AUTH_URL = 'https://www.strava.com/oauth/authorize';
-const STRAVA_API_URL = 'https://www.strava.com/api/v3';
-
-// Local cache keys (for quick access, synced with DB)
-const STRAVA_TOKEN_KEY = 'strava_token';
-const STRAVA_ATHLETE_KEY = 'strava_athlete';
-
 /**
- * Generate the OAuth2 authorization URL for Strava
+ * Invokes a Strava edge function with the signed-in user's JWT.
+ * Resolves to `{ data, error }` where `error` is `{ code, status, message }`.
  */
-export const getStravaAuthUrl = () => {
-  const params = new URLSearchParams({
-    client_id: STRAVA_CLIENT_ID,
-    redirect_uri: STRAVA_REDIRECT_URI,
-    response_type: 'code',
-    scope: 'read,activity:read_all,profile:read_all',
-    approval_prompt: 'auto',
-  });
+const invokeStravaFunction = async (name, body) => {
+  const { data, error } = await supabase.functions.invoke(name, { body });
+  if (!error) return { data, error: null };
 
-  return `${STRAVA_AUTH_URL}?${params.toString()}`;
-};
-
-/**
- * Get Strava tokens from Supabase devices table
- */
-const getTokensFromDatabase = async (athleteId) => {
-  try {
-    const { data, error } = await supabase
-      .from('devices')
-      .select('*')
-      .eq('athlete_id', athleteId)
-      .eq('device_type', 'strava')
-      .maybeSingle();
-
-    if (error) throw error;
-    return { data, error: null };
-  } catch (error) {
-    return { data: null, error };
+  const response = error.context;
+  let payload = {};
+  if (response && typeof response.json === 'function') {
+    payload = await response.json().catch(() => ({}));
   }
-};
-
-/**
- * Delete Strava connection from database
- */
-const deleteTokensFromDatabase = async (athleteId) => {
-  try {
-    const { error } = await supabase
-      .from('devices')
-      .delete()
-      .eq('athlete_id', athleteId)
-      .eq('device_type', 'strava');
-
-    if (error) throw error;
-    return { success: true };
-  } catch (error) {
-    return { success: false, error };
-  }
-};
-
-/**
- * Call the strava-token-exchange Edge Function (server-side secret)
- */
-const callStravaTokenEdgeFunction = async (body) => {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session?.access_token) {
-    throw new Error('No hay sesión activa. Inicia sesión de nuevo.');
-  }
-
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-  const response = await fetch(`${supabaseUrl}/functions/v1/strava-token-exchange`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${session.access_token}`,
-      'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
+  return {
+    data: null,
+    error: {
+      code: payload.error || 'network',
+      status: response?.status ?? null,
+      message: error.message || 'Error al contactar con el servidor',
+      retryAfter: payload.retry_after ?? null,
     },
-    body: JSON.stringify(body),
+  };
+};
+
+/**
+ * Asks the server for the Strava authorize URL (with a state sealed for this user).
+ * @returns {Promise<{ url: string | null, error: object | null }>}
+ */
+export const startStravaConnect = async () => {
+  const { data, error } = await invokeStravaFunction('strava-token-exchange', { action: 'start' });
+  return { url: data?.url ?? null, error };
+};
+
+/**
+ * Completes the OAuth flow: posts the `code`, `state` and granted `scope` from Strava's redirect.
+ * The server exchanges the code and stores the tokens encrypted; only non-secret fields come back.
+ */
+export const exchangeStravaCode = async ({ code, state, scope }) => {
+  const { data, error } = await invokeStravaFunction('strava-token-exchange', {
+    action: 'callback',
+    code,
+    state,
+    scope,
   });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-
-    if (response.status === 403 || errorData.error === 'ATHLETE_LIMIT_EXCEEDED') {
-      const limitError = new Error('ATHLETE_LIMIT_EXCEEDED');
-      limitError.userMessage = 'La aplicación ha alcanzado el límite de usuarios de Strava. Por favor, contacta al administrador para solicitar un aumento del límite.';
-      limitError.isLimitError = true;
-      throw limitError;
-    }
-
-    throw new Error(errorData.error || `Error del servidor: ${response.status}`);
-  }
-
-  return response.json();
-};
-
-/**
- * Exchange authorization code for access token
- * @param {string} code - OAuth authorization code
- * @param {string} athleteId - TrackPro athlete ID to associate tokens with
- */
-export const exchangeStravaCode = async (code, athleteId = null) => {
-  try {
-    const data = await callStravaTokenEdgeFunction({
-      grant_type: 'authorization_code',
-      code,
-      athlete_id: athleteId,
-    });
-
-    const tokenData = {
-      access_token: data.access_token,
-      refresh_token: data.refresh_token,
-      expires_at: data.expires_at,
-    };
-
-    // Save to localStorage for quick access
-    localStorage.setItem(STRAVA_TOKEN_KEY, JSON.stringify(tokenData));
-    if (data.athlete) {
-      localStorage.setItem(STRAVA_ATHLETE_KEY, JSON.stringify(data.athlete));
-    }
-
-    return { data, error: null };
-  } catch (error) {
-    return { data: null, error };
-  }
-};
-
-/**
- * Refresh the access token using refresh token
- * @param {string} athleteId - TrackPro athlete ID (optional, for DB update)
- */
-export const refreshStravaToken = async (athleteId = null) => {
-  const tokenData = getStoredToken();
-  if (!tokenData?.refresh_token) {
-    return { data: null, error: new Error('No refresh token available') };
-  }
-
-  try {
-    const data = await callStravaTokenEdgeFunction({
-      grant_type: 'refresh_token',
-      refresh_token: tokenData.refresh_token,
-      athlete_id: athleteId,
-    });
-
-    const newTokenData = {
-      access_token: data.access_token,
-      refresh_token: data.refresh_token,
-      expires_at: data.expires_at,
-    };
-
-    // Update localStorage
-    localStorage.setItem(STRAVA_TOKEN_KEY, JSON.stringify(newTokenData));
-
-    return { data: newTokenData, error: null };
-  } catch (error) {
-    // Clear invalid tokens
-    disconnectStrava(athleteId);
-    return { data: null, error };
-  }
-};
-
-/**
- * Get stored token data from localStorage
- */
-export const getStoredToken = () => {
-  try {
-    const data = localStorage.getItem(STRAVA_TOKEN_KEY);
-    return data ? JSON.parse(data) : null;
-  } catch {
-    return null;
-  }
-};
-
-/**
- * Get stored athlete data from localStorage
- */
-export const getStoredAthlete = () => {
-  try {
-    const data = localStorage.getItem(STRAVA_ATHLETE_KEY);
-    return data ? JSON.parse(data) : null;
-  } catch {
-    return null;
-  }
-};
-
-/**
- * Load tokens from database and cache in localStorage
- * Call this on app init or when user logs in
- */
-export const loadStravaTokens = async (athleteId) => {
-  const { data } = await getTokensFromDatabase(athleteId);
-
-  if (data) {
-    const tokenData = {
-      access_token: data.access_token,
-      refresh_token: data.refresh_token,
-      expires_at: Math.floor(new Date(data.token_expires_at).getTime() / 1000),
-    };
-
-    localStorage.setItem(STRAVA_TOKEN_KEY, JSON.stringify(tokenData));
-
-    // Also fetch and cache athlete data if connected
-    if (tokenData.access_token) {
-      const { data: athleteData } = await getStravaAthlete();
-      if (athleteData) {
-        localStorage.setItem(STRAVA_ATHLETE_KEY, JSON.stringify(athleteData));
-      }
-    }
-
-    return { connected: true, tokenData };
-  }
-
-  return { connected: false, tokenData: null };
-};
-
-/**
- * Check if Strava is connected and token is valid
- */
-export const isStravaConnected = () => {
-  const token = getStoredToken();
-  if (!token) return false;
-
-  // Check if token is expired (with 5 min buffer)
-  const now = Math.floor(Date.now() / 1000);
-  return token.expires_at > now + 300;
-};
-
-/**
- * Check connection status from database
- */
-export const checkStravaConnectionFromDB = async (athleteId) => {
-  const { data } = await getTokensFromDatabase(athleteId);
-  if (!data) return false;
-
-  // Token exists and can be refreshed
-  return !!data.refresh_token;
-};
-
-/**
- * Get valid access token (refresh if needed)
- * @param {string} athleteId - TrackPro athlete ID (optional, for DB update)
- */
-export const getValidAccessToken = async (athleteId = null) => {
-  const token = getStoredToken();
-  if (!token) return null;
-
-  const now = Math.floor(Date.now() / 1000);
-
-  // If token expires in less than 5 minutes, refresh it
-  if (token.expires_at <= now + 300) {
-    const { data, error } = await refreshStravaToken(athleteId);
-    if (error) return null;
-    return data.access_token;
-  }
-
-  return token.access_token;
-};
-
-/**
- * Disconnect Strava (clear stored data)
- * @param {string} athleteId - TrackPro athlete ID (optional, for DB deletion)
- */
-export const disconnectStrava = async (athleteId = null) => {
-  localStorage.removeItem(STRAVA_TOKEN_KEY);
-  localStorage.removeItem(STRAVA_ATHLETE_KEY);
-
-  if (athleteId) {
-    await deleteTokensFromDatabase(athleteId);
-  }
-};
-
-/**
- * Make authenticated API request to Strava
- */
-const stravaApiRequest = async (endpoint, options = {}, athleteId = null) => {
-  const accessToken = await getValidAccessToken(athleteId);
-
-  if (!accessToken) {
-    return { data: null, error: new Error('Not authenticated with Strava') };
-  }
-
-  try {
-    const response = await fetch(`${STRAVA_API_URL}${endpoint}`, {
-      ...options,
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        ...options.headers,
+  if (error?.code === 'athlete_limit') {
+    return {
+      data: null,
+      error: {
+        ...error,
+        isLimitError: true,
+        userMessage: 'La aplicación ha alcanzado el límite de usuarios de Strava. Inténtalo más adelante.',
       },
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || `API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return { data, error: null };
-  } catch (error) {
-    return { data: null, error };
+    };
   }
+  return { data, error };
 };
 
 /**
- * Get authenticated athlete profile
+ * Revokes the Strava grant and deletes the athlete's Strava tokens and activities on the server.
  */
-export const getStravaAthlete = async () => {
-  return stravaApiRequest('/athlete');
-};
+export const disconnectStrava = async () => invokeStravaFunction('strava-token-exchange', { action: 'disconnect' });
 
 /**
- * Get athlete activities
- * @param {Object} params - Query parameters
- * @param {number} params.before - Epoch timestamp, filter activities before this time
- * @param {number} params.after - Epoch timestamp, filter activities after this time
- * @param {number} params.page - Page number (default 1)
- * @param {number} params.per_page - Items per page (default 30, max 200)
+ * Imports the athlete's recent Strava activities (summaries) on the server.
+ * @param {number} [days] - window in days (server default 30, max 90)
  */
-export const getStravaActivities = async (params = {}) => {
-  const queryParams = new URLSearchParams();
-
-  if (params.before) queryParams.append('before', params.before);
-  if (params.after) queryParams.append('after', params.after);
-  if (params.page) queryParams.append('page', params.page);
-  if (params.per_page) queryParams.append('per_page', params.per_page);
-
-  const queryString = queryParams.toString();
-  const endpoint = `/athlete/activities${queryString ? `?${queryString}` : ''}`;
-
-  return stravaApiRequest(endpoint);
-};
+export const importStravaActivities = async (days) =>
+  invokeStravaFunction('strava-fetch-streams', { action: 'import', ...(days ? { days } : {}) });
 
 /**
- * Get detailed activity by ID
+ * Refreshes one Strava activity (full route polyline and streams) on the server.
+ * @param {string} activityId - `activities.id` (uuid) of a Strava row owned by the caller
  */
-export const getStravaActivityDetail = async (activityId) => {
-  return stravaApiRequest(`/activities/${activityId}?include_all_efforts=true`);
-};
+export const fetchStravaActivityDetail = async (activityId) =>
+  invokeStravaFunction('strava-fetch-streams', { action: 'activity', activity_id: activityId });
 
 /**
- * Get athlete stats
+ * Reads the athlete's Strava connection (no secrets) through RLS.
+ * @returns {Promise<{ connected: boolean, status: string | null, lastSyncAt: string | null }>}
  */
-export const getStravaAthleteStats = async (athleteId) => {
-  return stravaApiRequest(`/athletes/${athleteId}/stats`);
+export const getStravaConnection = async (athleteId) => {
+  if (!athleteId) return { connected: false, status: null, lastSyncAt: null };
+  const { data, error } = await supabase
+    .from('connections')
+    .select('status, last_sync_at')
+    .eq('athlete_id', athleteId)
+    .eq('provider', 'strava')
+    .maybeSingle();
+  if (error || !data) return { connected: false, status: null, lastSyncAt: null };
+  return {
+    connected: data.status === 'active' || data.status === 'expired',
+    status: data.status,
+    lastSyncAt: data.last_sync_at,
+  };
 };
 
 /**
@@ -359,10 +112,8 @@ export const getStravaAthleteStats = async (athleteId) => {
 export const formatStravaActivity = (activity) => {
   return {
     id: activity.id,
-    // Preserve the internal UUID (strava_activities.id) when the activity
-    // originates from our cache (mapRowToActivity). Queries on related
-    // tables like strava_activity_streams.activity_id need this UUID,
-    // NOT the bigint strava_id.
+    // internal_id is `activities.id` (uuid), used by `activity_streams.activity_id`;
+    // `id` is the Strava activity id, used for the "View on Strava" link.
     internal_id: activity.internal_id ?? null,
     name: activity.name,
     type: activity.type,

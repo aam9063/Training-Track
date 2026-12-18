@@ -15,6 +15,6 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.test.{js,jsx,ts,tsx}', 'supabase/functions/_shared/ai/**/*.test.ts'],
+    include: ['src/**/*.test.{js,jsx,ts,tsx}', 'supabase/functions/**/*.test.ts'],
   },
 })

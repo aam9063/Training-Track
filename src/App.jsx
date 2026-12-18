@@ -38,7 +38,7 @@ const GymFiles = lazy(() => import('./pages/athlete/GymFiles'));
 const AthleteLibrary = lazy(() => import('./pages/athlete/AthleteLibrary'));
 const MyReports = lazy(() => import('./pages/athlete/MyReports'));
 const AnalysisHistory = lazy(() => import('./pages/athlete/AnalysisHistory'));
-const ActivityDetailPage = lazy(() => import('./pages/athlete/ActivityDetailPage'));
+const ActivityTab = lazy(() => import('./features/activity'));
 const IndependentActivityDetailPage = lazy(() => import('./pages/athlete/IndependentActivityDetailPage'));
 
 // Independent athlete pages
@@ -114,7 +114,7 @@ function App() {
                     <Route path="my-reports" element={<MyReports />} />
                     <Route path="analysis-history" element={<AnalysisHistory />} />
                     <Route path="profile" element={<Profile />} />
-                    <Route path="activity/:activityId" element={<ActivityDetailPage />} />
+                    <Route path="activity/:activityId" element={<ActivityTab />} />
                     {/* Independent athlete routes */}
                     <Route path="my-plan" element={<IndependentRoute><MyPlan /></IndependentRoute>} />
                     <Route path="my-plan/activity/:activityId" element={<IndependentRoute><IndependentActivityDetailPage /></IndependentRoute>} />

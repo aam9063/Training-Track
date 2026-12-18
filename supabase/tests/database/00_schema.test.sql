@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(17);
 
-select tables_are('public', array['activities', 'activity_streams', 'ai_usage', 'analyses', 'athletes', 'chat_messages', 'chat_threads', 'connection_secrets', 'connections', 'kb_chunks', 'kb_sessions', 'planned_sessions', 'plans'], 'public holds exactly the athlete-only baseline tables');
+select tables_are('public', array['activities', 'activity_streams', 'ai_usage', 'analyses', 'athletes', 'chat_messages', 'chat_threads', 'connection_secrets', 'connections', 'kb_chunks', 'kb_sessions', 'planned_sessions', 'plans', 'wellness'], 'public holds exactly the athlete-only baseline tables plus wellness (T5)');
 
 select is_empty($$ select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
   where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity $$, 'RLS is enabled on every public table');
@@ -43,7 +43,7 @@ select has_index('public', 'kb_chunks', 'kb_chunks_embedding_bq_hnsw_idx', 'kb_c
 select has_trigger('auth', 'users', 'on_auth_user_created', 'auth.users has the new-user trigger');
 
 select is((select count(*) from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace n on n.oid = c.relnamespace
-  where n.nspname = 'public' and t.tgname = c.relname || '_set_updated_at'), 13::bigint, 'every public table has the updated_at trigger');
+  where n.nspname = 'public' and t.tgname = c.relname || '_set_updated_at'), 14::bigint, 'every public table has the updated_at trigger');
 
 select * from finish();
 rollback;

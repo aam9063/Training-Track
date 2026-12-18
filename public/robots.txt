@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /dashboard/
 Disallow: /athlete/
 
 Sitemap: https://trainingtrack.es/sitemap.xml

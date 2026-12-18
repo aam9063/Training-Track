@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { HiArrowRight, HiClock, HiCalendar } from 'react-icons/hi';
-import Navbar from '../../components/landing/Navbar';
-import Footer from '../../components/landing/Footer';
-import ScrollToTop from '../../components/landing/ScrollToTop';
 import useSEO from '../../hooks/useSEO';
+import { SiteHeader, SiteFooter, ScrollToTopOnMount } from '../../features/landing';
 import blogArticles from './blogData';
 
 const fadeUp = {
@@ -102,7 +100,7 @@ export default function Blog() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-[#0A0A0A]">
-      <Navbar />
+      <SiteHeader />
 
       {/* Hero */}
       <section className="relative min-h-[45vh] flex items-center justify-center overflow-hidden pt-20">
@@ -170,8 +168,8 @@ export default function Blog() {
         )}
       </section>
 
-      <Footer />
-      <ScrollToTop />
+      <SiteFooter />
+      <ScrollToTopOnMount />
     </div>
   );
 }

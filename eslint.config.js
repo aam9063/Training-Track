@@ -25,6 +25,47 @@ const jsxUsesVars = {
   },
 }
 
+// Design-token guard for new code (src/shared, src/features): colour utilities must
+// use the tokens from src/index.css (bg-surface, text-ink, border-line, bg-accent…).
+// Reports raw Tailwind palette steps (bg-sky-500, text-gray-700), white/black, and
+// arbitrary colour values (bg-[#1A6BFF], text-[rgb(…)]) in any string literal or
+// template chunk, whatever the variants (dark:hover:…) or opacity modifier.
+const COLOR_UTILITY = '(?:bg|text|border(?:-[xytrblse])?|ring(?:-offset)?|outline|fill|stroke|from|via|to|divide|placeholder|caret|accent|decoration|shadow|inset-shadow|inset-ring|drop-shadow|text-shadow)'
+const PALETTE = '(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)'
+const rawPaletteClass = new RegExp(`^${COLOR_UTILITY}-(?:${PALETTE}-\\d{2,3}|white|black)(?:/\\S+)?$`)
+const arbitraryColorClass = new RegExp(`^${COLOR_UTILITY}-\\[(?:#|(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\\()`, 'i')
+
+function rawColorClasses(text) {
+  return text.split(/\s+/).filter((token) => {
+    if (!token) return false
+    const utility = token.split(':').pop().replace(/^!|!$/g, '').replace(/^-/, '')
+    return rawPaletteClass.test(utility) || arbitraryColorClass.test(utility)
+  })
+}
+
+const noRawColorUtilities = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      raw: 'Raw colour utility "{{name}}" is not allowed in src/shared and src/features; use a design token utility (bg-surface, text-ink, border-line, bg-accent, ...).',
+    },
+  },
+  create(context) {
+    const check = (node, text) => {
+      for (const name of rawColorClasses(text)) context.report({ node, messageId: 'raw', data: { name } })
+    }
+    return {
+      Literal(node) {
+        if (typeof node.value === 'string') check(node, node.value)
+      },
+      TemplateElement(node) {
+        check(node, node.value.cooked ?? node.value.raw)
+      },
+    }
+  },
+}
+
 const unusedVarsOptions = {
   varsIgnorePattern: '^[A-Z_]',
   argsIgnorePattern: '^_',
@@ -41,7 +82,7 @@ export default defineConfig([
       reactHooks.configs.flat.recommended,
       reactRefresh.configs.vite,
     ],
-    plugins: { local: { rules: { 'jsx-uses-vars': jsxUsesVars } } },
+    plugins: { local: { rules: { 'jsx-uses-vars': jsxUsesVars, 'no-raw-color-utilities': noRawColorUtilities } } },
     languageOptions: {
       ecmaVersion: 2020,
       globals: globals.browser,
@@ -69,6 +110,11 @@ export default defineConfig([
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': ['error', unusedVarsOptions],
     },
+  },
+  // New code may only colour through design tokens (see src/index.css @theme).
+  {
+    files: ['src/shared/**/*.{js,jsx,ts,tsx}', 'src/features/**/*.{js,jsx,ts,tsx}'],
+    rules: { 'local/no-raw-color-utilities': 'error' },
   },
   // Node-side code: build configs, scripts, Supabase Edge Functions (Deno) and tests.
   {

@@ -1,96 +1,180 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* The app toggles `.dark` on <html> (ThemeContext). */
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* ── Athlete theme tokens ── */
+/*
+ * ── TrainingTrack design tokens ("evergreen field notebook") ──
+ * Single source of truth. Light values live in @theme; `.dark` below
+ * overrides the same custom properties. Every colour is OKLCH, derived from
+ * the athlete green (#438474 / #2D6B55 / #E8F5EF; dark #5BBF9E / #1B3B30);
+ * neutrals are tinted towards that green, never pure gray or black.
+ * Utilities: bg-canvas, bg-paper, bg-surface, bg-raised, bg-sunken,
+ * text-ink, text-ink-soft, text-ink-muted, border-line, border-line-strong,
+ * bg-accent, text-accent-strong, bg-accent-surface, text-on-accent,
+ * bg-danger, text-danger, bg-danger-surface, rounded-panel, rounded-nav,
+ * rounded-control, shadow-scene, shadow-overlay, font-sans, num.
+ */
+@theme {
+  /* Surfaces */
+  --color-canvas: oklch(93.7% 0.009 150.7);          /* #E6ECE7 desktop app background */
+  --color-paper: oklch(96.8% 0.006 128.5);           /* #F3F5F1 mobile background */
+  --color-surface: oklch(99% 0.003 128.5);           /* #FBFCFA cards, rail, bars */
+  --color-raised: oklch(100% 0 0);                   /* #FFFFFF menus, popovers */
+  --color-sunken: oklch(95.1% 0.007 145.5);          /* #ECF0EC insets, hover wells */
+
+  /* Ink */
+  --color-ink: oklch(22.9% 0.022 170);               /* #12201B forest ink */
+  --color-ink-soft: oklch(40.4% 0.023 166.8);        /* #3D4D46 secondary text (8.1:1 on paper) */
+  --color-ink-muted: oklch(50.9% 0.022 167.2);       /* #5A6A63 meta text (5.2:1 on paper) */
+
+  /* Lines */
+  --color-line: oklch(90.9% 0.011 149.8);            /* #DCE3DD */
+  --color-line-strong: oklch(83.9% 0.015 155.5);     /* #C3CDC6 */
+
+  /* Accent (one family) */
+  --color-accent: oklch(56.5% 0.072 175.6);          /* #438474 graphics, icons, rings */
+  --color-accent-strong: oklch(48% 0.074 167.2);     /* #2D6B55 text + buttons (6.1:1 on surface) */
+  --color-accent-hover: oklch(42.2% 0.065 167);      /* #245946 */
+  --color-accent-surface: oklch(95.9% 0.016 166.7);  /* #E8F5EF tinted tile */
+  --color-on-accent: oklch(100% 0 0);                /* #FFFFFF */
+
+  /* Status */
+  --color-danger: oklch(50.1% 0.178 28.7);           /* #B3261E (6.3:1 on surface) */
+  --color-danger-surface: oklch(95% 0.019 25.6);     /* #FBEAE8 */
+  --color-on-danger: oklch(100% 0 0);
+
+  /* Typography: one family, Archivo variable (wght 100-900, wdth 62-125) */
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Archivo", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius */
+  --radius-panel: 24px;    /* panels, rail, bars (22-26) */
+  --radius-nav: 18px;      /* nav items (18-20) */
+  --radius-control: 14px;  /* inputs, buttons (14-16) */
+
+  /* Elevation: declared once. Floating surfaces carry it and no border. */
+  --shadow-scene: 0 6px 24px var(--scene-shadow-color);
+  --shadow-overlay: 0 16px 48px var(--overlay-shadow-color);
+
+  /* ── Tailwind v3 compatibility for legacy screens (removed when T8-T14 rebuild them) ── */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --radius-sm: 0.125rem;
+  --blur-sm: 4px;
+  --drop-shadow-sm: 0 1px 1px rgb(0 0 0 / 0.05);
+}
+
 :root {
-  --ath-bg-base: #FFFFFF;
-  --ath-bg-surface: #F9FAFB;
-  --ath-bg-elevated: #FFFFFF;
-  --ath-bg-accent: #E8F5EF;
-  --ath-bg-inset: #F3F4F6;
-  --ath-text-primary: #111827;
-  --ath-text-secondary: #4B5563;
-  --ath-text-muted: #9CA3AF;
-  --ath-accent: #438474;
-  --ath-accent-hover: #3A7366;
-  --ath-accent-text: #2D6B55;
-  --ath-accent-surface: #E8F5EF;
-  --ath-border: #E5E7EB;
-  --ath-border-accent: #438474;
-  --ath-bg-float: #FFFFFF;
-  --ath-on-accent: #FFFFFF;
+  --scene-shadow-color: rgb(18 32 27 / 0.10);
+  --overlay-shadow-color: rgb(18 32 27 / 0.18);
+  color-scheme: light;
 }
 
 .dark {
-  --ath-bg-base: #0A0A0A;
-  --ath-bg-surface: #141414;
-  --ath-bg-elevated: #242424;
-  --ath-bg-accent: #1B3B30;
-  --ath-bg-inset: #0A0A0A;
-  --ath-bg-float: #1A1A1A;
-  --ath-text-primary: #F3F4F6;
-  --ath-text-secondary: #9CA3AF;
-  --ath-text-muted: #6B7280;
-  --ath-accent: #5BBF9E;
-  --ath-accent-hover: #4DAF8E;
-  --ath-accent-text: #5BBF9E;
-  --ath-accent-surface: #1B3B30;
-  --ath-border: #2A2A2A;
-  --ath-border-accent: #5BBF9E;
-  --ath-on-accent: #FFFFFF;
+  --color-canvas: oklch(16.6% 0.01 172.6);           /* #0A100E */
+  --color-paper: oklch(18.8% 0.011 175.7);           /* #0E1513 */
+  --color-surface: oklch(22.8% 0.016 168.4);         /* #151F1B */
+  --color-raised: oklch(26.4% 0.019 167.4);          /* #1C2823 */
+  --color-sunken: oklch(16.6% 0.01 172.6);           /* #0A100E */
+
+  --color-ink: oklch(94.3% 0.009 161.3);             /* #E7EEEA */
+  --color-ink-soft: oklch(76.9% 0.019 166.2);        /* #A9B8B1 */
+  --color-ink-muted: oklch(63.8% 0.022 168.9);       /* #7F9089 (5.0:1 on surface) */
+
+  --color-line: oklch(30.7% 0.02 169.5);             /* #26332E */
+  --color-line-strong: oklch(37% 0.025 167.9);       /* #33443D */
+
+  --color-accent: oklch(73.5% 0.107 169.2);          /* #5BBF9E */
+  --color-accent-strong: oklch(73.5% 0.107 169.2);   /* #5BBF9E text + buttons on dark */
+  --color-accent-hover: oklch(68.6% 0.105 168.3);    /* #4DAF8E */
+  --color-accent-surface: oklch(32.4% 0.043 169);    /* #1B3B30 */
+  --color-on-accent: oklch(17.8% 0.02 166);          /* #08140F (8.4:1 on #5BBF9E) */
+
+  --color-danger: oklch(73.6% 0.134 26.3);           /* #F2867C */
+  --color-danger-surface: oklch(26.3% 0.051 26.7);   /* #3A1A17 */
+  --color-on-danger: oklch(17.8% 0.02 166);
+
+  --scene-shadow-color: rgb(0 0 0 / 0.35);
+  --overlay-shadow-color: rgb(0 0 0 / 0.5);
+  color-scheme: dark;
 }
 
-/* ── Coach theme tokens ── */
-:root {
-  --coach-bg-base: #F4F6FA;
-  --coach-bg-surface: #FFFFFF;
-  --coach-bg-elevated: #FFFFFF;
-  --coach-bg-inset: #F3F4F6;
-  --coach-text-primary: #0F172A;
-  --coach-text-secondary: #475569;
-  --coach-text-muted: #94A3B8;
-  --coach-accent: #1A6BFF;
-  --coach-accent-hover: #1558D4;
-  --coach-accent-light: #5B9BFF;
-  --coach-accent-surface: #E8F0FF;
-  --coach-border: #E2E8F0;
-  --coach-bg-float: #FFFFFF;
-  --coach-on-accent: #FFFFFF;
+/*
+ * Legacy athlete palette (`bg-ath-*`, `text-ath-*`, `border-ath-*` …) mapped onto
+ * the new tokens, so existing athlete screens adopt the green system unchanged.
+ * Do not use these names in new code (src/shared, src/features).
+ */
+@theme inline {
+  --color-ath-base: var(--color-paper);
+  --color-ath-surface: var(--color-surface);
+  --color-ath-elevated: var(--color-raised);
+  --color-ath-float: var(--color-raised);
+  --color-ath-inset: var(--color-sunken);
+  --color-ath-bg-accent: var(--color-accent-surface);
+  --color-ath-accent: var(--color-accent);
+  --color-ath-accent-hover: var(--color-accent-hover);
+  --color-ath-accent-text: var(--color-accent-strong);
+  --color-ath-accent-surface: var(--color-accent-surface);
+  --color-ath-border: var(--color-line);
+  --color-ath-border-accent: var(--color-accent);
+  --color-ath-on-accent: var(--color-on-accent);
+  --color-ath-text-primary: var(--color-ink);
+  --color-ath-text-secondary: var(--color-ink-soft);
+  --color-ath-text-muted: var(--color-ink-muted);
 }
 
-.dark {
-  --coach-bg-base: #0A0A0A;
-  --coach-bg-surface: #141414;
-  --coach-bg-elevated: #242424;
-  --coach-bg-inset: #1A1A1A;
-  --coach-bg-float: #1A1A1A;
-  --coach-text-primary: #F1F5F9;
-  --coach-text-secondary: #94A3B8;
-  --coach-text-muted: #64748B;
-  --coach-accent: #5B9BFF;
-  --coach-accent-hover: #4A8AEE;
-  --coach-accent-light: #7CB3FF;
-  --coach-accent-surface: #1A2744;
-  --coach-border: #2A2A2A;
-  --coach-on-accent: #FFFFFF;
+/* Numbers: tabular figures, slightly condensed through Archivo's wdth axis. */
+@utility num {
+  font-variant-numeric: tabular-nums;
+  font-stretch: 92%;
 }
 
 @layer base {
-  * {
-    @apply scroll-smooth;
+  /* Tailwind v3 compatibility: v4 defaults borders to currentColor. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
   }
 
-  body {
-    @apply font-sans antialiased;
-    font-weight: 400;
-    font-synthesis: none;
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-gray-400);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 
   html {
-    @apply scroll-smooth;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    caret-color: var(--color-accent);
+  }
+
+  ::selection {
+    background-color: var(--color-accent-surface);
+    color: var(--color-ink);
+  }
+
+  /* Legacy numeric/code spans: same family, tabular figures. */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
@@ -106,14 +190,14 @@
     scrollbar-width: none;
   }
 
-  /* Custom styled scrollbar — only visible on hover */
+  /* Thin scrollbar, only visible on hover */
   .custom-scroll {
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
     transition: scrollbar-color 0.2s;
   }
   .custom-scroll:hover {
-    scrollbar-color: #CBD5E1 transparent;
+    scrollbar-color: var(--color-line-strong) transparent;
   }
   .custom-scroll::-webkit-scrollbar {
     width: 4px;
@@ -128,56 +212,14 @@
     transition: background 0.2s;
   }
   .custom-scroll:hover::-webkit-scrollbar-thumb {
-    background: #CBD5E1;
+    background: var(--color-line-strong);
   }
   .custom-scroll:hover::-webkit-scrollbar-thumb:hover {
-    background: #94A3B8;
-  }
-
-  /* Dark mode variant */
-  .dark .custom-scroll:hover {
-    scrollbar-color: #4B5563 transparent;
-  }
-  .dark .custom-scroll:hover::-webkit-scrollbar-thumb {
-    background: #4B5563;
-  }
-  .dark .custom-scroll:hover::-webkit-scrollbar-thumb:hover {
-    background: #6B7280;
+    background: var(--color-ink-muted);
   }
 }
 
-/* Swiper Custom Styles */
-.swiper-button-next,
-.swiper-button-prev {
-  color: #0284c7 !important;
-  background: white;
-  width: 40px !important;
-  height: 40px !important;
-  border-radius: 50%;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.dark .swiper-button-next,
-.dark .swiper-button-prev {
-  background: #1f2937;
-}
-
-.swiper-button-next::after,
-.swiper-button-prev::after {
-  font-size: 16px !important;
-  font-weight: bold;
-}
-
-.swiper-pagination-bullet {
-  background: #0284c7 !important;
-  opacity: 0.5;
-}
-
-.swiper-pagination-bullet-active {
-  opacity: 1 !important;
-}
-
-/* Custom Scrollbar Styles */
+/* Thin accent scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -189,34 +231,20 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #0284c7;
+  background: var(--color-line-strong);
   border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #0369a1;
+  background: var(--color-accent);
 }
 
-/* Dark mode scrollbar */
-.dark .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #38bdf8;
-}
-
-.dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #0284c7;
-}
-
-/* Firefox scrollbar */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: #0284c7 transparent;
+  scrollbar-color: var(--color-line-strong) transparent;
 }
 
-.dark .custom-scrollbar {
-  scrollbar-color: #38bdf8 transparent;
-}
-
-/* Orange variant for Strava sections */
+/* Strava sections: Strava brand orange (third-party mark, not a UI accent) */
 .custom-scrollbar-orange::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -228,17 +256,13 @@
 }
 
 .custom-scrollbar-orange::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+  background: #fc4c02;
   border-radius: 10px;
-}
-
-.custom-scrollbar-orange::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #ea580c 0%, #c2410c 100%);
 }
 
 .custom-scrollbar-orange {
   scrollbar-width: thin;
-  scrollbar-color: #f97316 transparent;
+  scrollbar-color: #fc4c02 transparent;
 }
 
 /* Scrollbar that only appears on hover — no layout shift (thumb is transparent at rest) */
@@ -249,10 +273,7 @@
   transition: scrollbar-color 0.25s ease;
 }
 .scrollbar-hover:hover {
-  scrollbar-color: #CBD5E1 transparent;
-}
-.dark .scrollbar-hover:hover {
-  scrollbar-color: #4B5563 transparent;
+  scrollbar-color: var(--color-line-strong) transparent;
 }
 .scrollbar-hover::-webkit-scrollbar {
   width: 5px;
@@ -266,47 +287,41 @@
   transition: background 0.25s ease;
 }
 .scrollbar-hover:hover::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
-}
-.dark .scrollbar-hover:hover::-webkit-scrollbar-thumb {
-  background: #4B5563;
+  background: var(--color-line-strong);
 }
 
-/* Fix date input on iOS Safari */
-input[type="date"] {
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  appearance: none;
-  min-height: 42px;
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
+/* Element-level globals live in the base layer so utilities (no-scrollbar, w-*) still win. */
+@layer base {
+  /* Fix date input on iOS Safari */
+  input[type="date"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    min-height: 42px;
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+  }
+
+  /* Global scrollbar: thin, invisible at rest, visible on hover */
+  ::-webkit-scrollbar        { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track  { background: transparent; }
+  ::-webkit-scrollbar-thumb  { background: transparent; border-radius: 10px; }
+
+  html:hover::-webkit-scrollbar-thumb,
+  body:hover::-webkit-scrollbar-thumb,
+  *:hover::-webkit-scrollbar-thumb { background: var(--color-line-strong); }
+
+  /* Firefox */
+  * { scrollbar-width: thin; scrollbar-color: transparent transparent; }
 }
-
-/* Scrollbar global — fino, invisible en reposo, aparece al hover */
-::-webkit-scrollbar        { width: 5px; height: 5px; }
-::-webkit-scrollbar-track  { background: transparent; }
-::-webkit-scrollbar-thumb  { background: transparent; border-radius: 10px; }
-
-/* Scroll de la página (html/body) */
-html:hover::-webkit-scrollbar-thumb,
-body:hover::-webkit-scrollbar-thumb { background: #CBD5E1; }
-html.dark:hover::-webkit-scrollbar-thumb,
-html.dark body:hover::-webkit-scrollbar-thumb { background: #4B5563; }
-
-/* Scroll de elementos internos */
-*:hover::-webkit-scrollbar-thumb { background: #CBD5E1; }
-html.dark *:hover::-webkit-scrollbar-thumb { background: #4B5563; }
-
-/* Firefox */
-* { scrollbar-width: thin; scrollbar-color: transparent transparent; }
 
 /* Mapbox GL styles */
 .mapboxgl-map {
   border-radius: 0.75rem;
 }
 
-/* Toast centrado en móvil — evita que se salga del viewport */
+/* Centered toast on mobile so it never leaves the viewport */
 @media (max-width: 1023px) {
   [data-sileo-viewport] {
     left: 50% !important;

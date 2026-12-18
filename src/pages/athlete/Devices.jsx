@@ -300,9 +300,9 @@ const Devices = () => {
 
             {/* Progress */}
             {syncProgress && (
-              <div className="mt-3 flex items-center gap-2 p-3 bg-brand-primary/5 dark:bg-brand-primary/10 rounded-lg">
+              <div className="mt-3 flex items-center gap-2 p-3 bg-ath-accent/5 dark:bg-ath-accent/10 rounded-lg">
                 <FiLoader className="w-3.5 h-3.5 text-ath-accent animate-spin flex-shrink-0" />
-                <p className="text-xs text-brand-primary">{syncProgress}</p>
+                <p className="text-xs text-ath-accent-text">{syncProgress}</p>
               </div>
             )}
 
@@ -387,8 +387,8 @@ const Devices = () => {
       </div>
 
       {/* Info note */}
-      <div className="mt-6 flex items-start gap-3 p-4 bg-brand-primary/5 dark:bg-brand-primary/10 rounded-xl border border-brand-primary/10 dark:border-brand-primary/20">
-        <FiZap className="w-4 h-4 text-brand-primary flex-shrink-0 mt-0.5" />
+      <div className="mt-6 flex items-start gap-3 p-4 bg-ath-accent/5 dark:bg-ath-accent/10 rounded-xl border border-ath-accent/10 dark:border-ath-accent/20">
+        <FiZap className="w-4 h-4 text-ath-accent-text flex-shrink-0 mt-0.5" />
         <p className="text-xs text-ath-text-secondary leading-relaxed">
           Las actividades sincronizadas desde Strava se vinculan automáticamente con tus sesiones de entrenamiento y se muestran en <span className="font-medium text-ath-text-primary">Mis Entrenamientos</span>.
         </p>

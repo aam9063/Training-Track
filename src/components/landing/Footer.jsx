@@ -36,7 +36,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-gray-100 dark:bg-coach-base text-gray-600 dark:text-gray-300 relative overflow-hidden">
+    <footer className="bg-gray-100 dark:bg-ath-base text-gray-600 dark:text-gray-300 relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden opacity-10">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-sky-500 rounded-full blur-3xl" />

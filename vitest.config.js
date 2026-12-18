@@ -5,7 +5,11 @@ import { fileURLToPath } from 'node:url'
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: [
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+      // Edge Functions (Deno) import npm packages with `npm:` specifiers; map them to node_modules.
+      { find: /^npm:(zod)@[^/]+$/, replacement: '$1' },
+    ],
   },
   test: {
     environment: 'jsdom',

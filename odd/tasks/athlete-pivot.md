@@ -233,3 +233,15 @@ Parallelism (Writer trigger a): after T4, units T5, T8 and T11 have disjoint sur
   - AppShell already carried the safe-area insets (bottom bar `env(safe-area-inset-bottom)`, mobile header `env(safe-area-inset-top)`), kept as is.
   - Checks: 502 tests in `npm run verify` exit 0, `npm run build` exit 0, e2e passed.
   - Still pending in T16: "session of the day" push notifications (reuse legacy `send-push`/VAPID, needs VAPID keys, a scheduled trigger and a subscription UI in the profile; `athletes.push_subscription` column exists), Playwright projects for WebKit iPhone + Chromium Android, and caching recent analyses offline (only the calendar range is cached today).
+
+- **Session 2 end state (dev = `1008e56`, 19 PRs merged, nothing pushed to master).**
+  - Done and merged: T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12 (backend + UI), T13, T14, T16 (except push). T15 not started (needs the owner's Supabase/Vercel/Stripe-free accounts and DNS).
+  - Verification baseline on dev: `npm run verify` exit 0 (lint 0, test:core 39, vitest ~502 tests), `npm run build` exit 0, `npm run test:e2e` 1 passed, local Supabase suite 197 pgTAP checks + rollback check green.
+  - Still open for a next session:
+    1. T15: create the new Supabase project, `npx supabase link` + `db push`, set Edge Function secrets (NAN_API_KEY, TOKEN_ENCRYPTION_KEY, INTERVALS_*, STRAVA_*, VAPID), register the intervals.icu and Strava OAuth apps with redirect `${APP_URL}/athlete/profile`, Vercel env (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_MAPBOX_ACCESS_TOKEN`), beta URL, then `dev` -> `master` (owner only).
+    2. T16 push: "session of the day" with the legacy `send-push` function/VAPID, scheduler and subscription UI (`athletes.push_subscription` exists); Playwright WebKit/Chromium projects; offline cache for analyses.
+    3. Intervals disconnect action (DELETE /api/v1/disconnect-app) in `intervals-oauth`; the Profile UI only offers disconnect for Strava today.
+    4. delete-account edge function is the legacy one: align it with the new schema before cut-over (cascade from auth.users covers most tables; remove old-generation code and the "ELIMINAR" mismatch risk).
+    5. Cleanup sweep: legacy pages still on disk but unrouted (pages/athlete/* old screens, pages/blog uses old framer-motion styling, components/calendar legacy, services/* old, hooks/* old, lib legacy, `src/pages/Login|Register|ForgotPassword|ResetPassword` still use old classes) and `docs/feature-map.md` refresh to the new feature folders/routes.
+    6. Live-verified gaps: NaN key behaviour (json_schema, tool calling, embeddings recall, whisper), dictation inside an installed iOS PWA, Mapbox render with a token, intervals.icu and Strava API shapes noted as assumed in T5/T6.
+    7. Worktrees: `bunyip` on dev; `bunyip-t5` on stale `aam9063/t11-calendar-tab` (merged) — can be removed. The worker subagent model hit persistent 429 rate limits in this session; T9-T16 were done inline by the parent.

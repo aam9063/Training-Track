@@ -2,6 +2,16 @@
 
 import { isoDate, parseIso } from './dates'
 
+/** One structured step of a planned session (warm-up, work, recovery…), as stored in `steps`. */
+export interface SessionStep {
+  kind: string
+  durationMin: number | null
+  distanceM: number | null
+  repeat: number | null
+  target: { metric: string; low: number; high: number } | null
+  notes: string | null
+}
+
 export interface PlannedSession {
   id: string
   planId: string | null
@@ -18,6 +28,10 @@ export interface PlannedSession {
   rationale: string | null
   completedActivityId: string | null
   intervalsEventId: string | null
+  steps?: SessionStep[]
+  /** Start date and length of the session's plan, for "Semana 6 de 14". */
+  planStartDate?: string | null
+  planWeeks?: number | null
 }
 
 export interface ActivitySummary {

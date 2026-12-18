@@ -30,6 +30,8 @@ export interface DictationButtonProps {
 }
 
 export interface DictationHandle {
+  /** Starts a new dictation (used by "record again"); no-op while one is running. */
+  start(): void
   stop(): void
 }
 
@@ -152,15 +154,20 @@ export const DictationButton = forwardRef<DictationHandle, DictationButtonProps>
     else if (recorderRef.current) recorderRef.current.stop()
   }
 
-  useImperativeHandle(ref, () => ({ stop }))
+  const active = state === 'listening' || state === 'recording'
+  const start = () => {
+    if (active || state === 'transcribing' || mode === 'none') return
+    if (mode === 'speech') startSpeech()
+    else void startRecorder()
+  }
+
+  useImperativeHandle(ref, () => ({ start, stop }))
 
   if (mode === 'none') return null
 
-  const active = state === 'listening' || state === 'recording'
   const onClick = () => {
     if (active) stop()
-    else if (mode === 'speech') startSpeech()
-    else void startRecorder()
+    else start()
   }
 
   return (
@@ -172,10 +179,12 @@ export const DictationButton = forwardRef<DictationHandle, DictationButtonProps>
       aria-label={active ? t('chat.dictation.stop') : t('chat.dictation.start')}
       data-dictation-mode={mode}
       className={cx(
-        'flex size-11 shrink-0 items-center justify-center rounded-control transition-colors',
+        'flex size-12 shrink-0 items-center justify-center rounded-full transition-colors',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
         'disabled:cursor-not-allowed disabled:opacity-50',
-        active ? 'bg-accent-strong text-on-accent hover:bg-accent-hover' : 'bg-sunken text-ink-soft hover:bg-accent-surface hover:text-accent-strong',
+        active
+          ? 'bg-forest text-on-accent'
+          : 'bg-accent-strong text-on-accent hover:bg-accent-hover lg:bg-accent-surface lg:text-accent-strong lg:hover:bg-sunken',
       )}
     >
       {active ? <FiSquare className="size-4" aria-hidden /> : <FiMic className="size-5" aria-hidden />}

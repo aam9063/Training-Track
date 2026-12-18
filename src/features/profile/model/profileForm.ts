@@ -1,9 +1,24 @@
 // Pure profile form model: conversions between the stored athlete row and the form strings,
 // validation, and formatting of the run threshold pace (stored in seconds per km, edited as mm:ss).
 
+import type { MessageKey } from '../../../shared/i18n'
 import type { AthleteProfileData, ProfilePatch, SportOption } from '../api/profileClient'
 
 export const PROFILE_SPORTS: readonly SportOption[] = ['running', 'cycling', 'strength', 'triathlon']
+
+export const SPORT_LABEL: Record<SportOption, MessageKey> = {
+  running: 'profile.sportRunning',
+  cycling: 'profile.sportCycling',
+  strength: 'profile.sportStrength',
+  triathlon: 'profile.sportTriathlon',
+}
+
+const SPORT_LABELS = new Map<string, MessageKey>(Object.entries(SPORT_LABEL))
+
+/** Label key of any stored sport string, or null for sports without a profile label. */
+export function sportLabelKey(sport: string | null): MessageKey | null {
+  return sport ? (SPORT_LABELS.get(sport) ?? null) : null
+}
 export const SEX_OPTIONS = ['female', 'male', 'other'] as const
 
 export interface ProfileFormValues {
@@ -21,6 +36,7 @@ export interface ProfileFormValues {
   locale: 'es' | 'en'
   sports: SportOption[]
   primarySport: string
+  thresholdHr: string
 }
 
 export type ProfileFormErrors = Partial<Record<keyof ProfileFormValues, string>>
@@ -66,6 +82,7 @@ export function toFormValues(data: AthleteProfileData): ProfileFormValues {
     locale: data.locale,
     sports: data.sports,
     primarySport: data.primarySport ?? '',
+    thresholdHr: data.thresholdHr === null ? '' : String(data.thresholdHr),
   }
 }
 
@@ -77,6 +94,10 @@ export function validateForm(form: ProfileFormValues): ProfileFormErrors {
   if (form.heightCm.trim() !== '' && (height === null || height <= 0 || height >= 300)) errors.heightCm = 'range'
   const hrMax = numberOrNull(form.hrMax)
   if (form.hrMax.trim() !== '' && (hrMax === null || hrMax < 100 || hrMax > 250)) errors.hrMax = 'range'
+  const thresholdHr = numberOrNull(form.thresholdHr)
+  if (form.thresholdHr.trim() !== '' && (thresholdHr === null || !Number.isInteger(thresholdHr) || thresholdHr < 100 || thresholdHr > 220)) {
+    errors.thresholdHr = 'range'
+  }
   const restingHr = numberOrNull(form.restingHr)
   if (form.restingHr.trim() !== '' && (restingHr === null || restingHr < 20 || restingHr > 120)) errors.restingHr = 'range'
   const ftp = numberOrNull(form.ftpW)
@@ -105,7 +126,56 @@ export function toPatch(form: ProfileFormValues): ProfilePatch {
     locale: form.locale,
     sports: form.sports,
     primary_sport: form.primarySport ? (form.primarySport as SportOption) : null,
+    threshold_hr: numberOrNull(form.thresholdHr),
   }
+}
+
+// ─── Goal ───────────────────────────────────────────────────────────────────
+
+export interface GoalFormValues {
+  name: string
+  date: string
+  time: string
+}
+
+export type GoalFormErrors = Partial<Record<keyof GoalFormValues, 'required' | 'time'>>
+
+/** `1:34:59`, `34:59` or `5:12:00` to seconds; null when empty or malformed. */
+export function parseGoalTime(text: string): number | null {
+  const trimmed = text.trim()
+  if (trimmed === '') return null
+  const match = trimmed.match(/^(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)$/)
+  if (!match) return null
+  const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2]) * 60 + Number(match[3])
+  return seconds > 0 && seconds < 86_400 ? seconds : null
+}
+
+/** Seconds to `h:mm:ss` (or `mm:ss` under an hour). */
+export function formatGoalTime(seconds: number | null): string {
+  if (seconds === null || seconds <= 0) return ''
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const s = seconds % 60
+  const ss = String(s).padStart(2, '0')
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`
+}
+
+export function toGoalValues(data: Pick<AthleteProfileData, 'goalName' | 'goalDate' | 'goalTimeS'>): GoalFormValues {
+  return { name: data.goalName ?? '', date: data.goalDate ?? '', time: formatGoalTime(data.goalTimeS) }
+}
+
+export function validateGoal(goal: GoalFormValues): GoalFormErrors {
+  const errors: GoalFormErrors = {}
+  if (goal.name.trim() === '' && (goal.date.trim() !== '' || goal.time.trim() !== '')) errors.name = 'required'
+  if (goal.time.trim() !== '' && parseGoalTime(goal.time) === null) errors.time = 'time'
+  return errors
+}
+
+/** Empty name clears the whole goal. */
+export function toGoalPatch(goal: GoalFormValues): ProfilePatch {
+  const name = goal.name.trim().slice(0, 120)
+  if (!name) return { goal_name: null, goal_date: null, goal_time_s: null }
+  return { goal_name: name, goal_date: goal.date.trim() || null, goal_time_s: parseGoalTime(goal.time) }
 }
 
 export function toggleSport(sports: readonly SportOption[], sport: SportOption): SportOption[] {

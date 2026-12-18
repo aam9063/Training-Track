@@ -31,6 +31,15 @@ export type ToolResultPayload =
   | { ok: true; data: unknown }
   | { ok: false; error: { code: string; message: string } }
 
+export interface PlanStepDraft {
+  kind: string
+  duration_min: number | null
+  distance_m: number | null
+  repeat: number | null
+  target?: { metric: string; low: number; high: number } | null
+  notes?: string | null
+}
+
 export interface PlanSessionDraft {
   date: string
   sport: string
@@ -39,11 +48,16 @@ export interface PlanSessionDraft {
   duration_min: number
   intensity: string
   library_session_id: string
+  steps?: PlanStepDraft[]
+  rationale?: string
 }
 
+/** The draft exactly as the server sent it; `plan-accept` re-validates it with a strict schema. */
 export interface PlanDraft {
   title: string
   sport: string
+  goal_type?: string | null
+  goal_date?: string | null
   start_date: string
   end_date: string
   summary: string

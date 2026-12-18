@@ -2,7 +2,7 @@
 // activity_chip (activities) and session_card (planned or library sessions). Plan drafts arrive
 // as proposals (see ToolResultCard).
 
-import type { ToolResultPayload } from './types'
+import type { MessagePart, ToolResultPayload } from './types'
 
 export interface ActivityChip {
   id: string
@@ -95,4 +95,16 @@ export function toToolView(name: string, result: ToolResultPayload): ToolView {
     default:
       return { kind: 'hidden' }
   }
+}
+
+/** Library session names (id → name) found in `search_library` results of one answer. */
+export function libraryNamesOf(parts: readonly MessagePart[]): Map<string, string> {
+  const names = new Map<string, string>()
+  for (const part of parts) {
+    if (part.kind !== 'tool' || part.name !== 'search_library') continue
+    const view = toToolView(part.name, part.result)
+    if (view.kind !== 'session_card') continue
+    for (const session of view.sessions) if (session.id && session.title) names.set(session.id, session.title)
+  }
+  return names
 }

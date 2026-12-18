@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CalendarClient } from '../api/calendarClient'
-import { addDays, addMonths, isoDate, monthRange, weekRange } from './dates'
+import { addDays, addMonths, isoDate, monthRange, startOfMonth } from './dates'
 import { matchSessions, todayIso, type ActivitySummary, type PlannedSession, type SessionWithState } from './matching'
 
 export type CalendarMode = 'week' | 'month'
@@ -24,8 +24,11 @@ export interface CalendarActions {
   setMode(mode: CalendarMode): void
   select(date: string): void
   goToday(): void
+  /** Previous/next week or month, following the current mode. */
   prev(): void
   next(): void
+  prevMonth(): void
+  nextMonth(): void
   reload(): void
   moveSession(sessionId: string, newDate: string): Promise<boolean>
 }
@@ -60,12 +63,15 @@ export function useCalendar(options: UseCalendarOptions): { state: CalendarDataS
   const [movingId, setMovingId] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const requestRef = useRef(0)
+  const monthKey = startOfMonth(anchor)
 
   useEffect(() => {
     if (!options.client || !options.athleteId) return
     const client = options.client
     const athleteId = options.athleteId
-    const range = mode === 'week' ? weekRange(anchor) : monthRange(anchor)
+    // The month grid of the anchor always contains the anchor's week, so one range serves the
+    // desktop month board and the mobile week strip alike.
+    const range = monthRange(monthKey)
     const requestId = ++requestRef.current
     const cacheKey = `tt.calendar.cache.${athleteId}`
     setStatus('loading')
@@ -102,7 +108,7 @@ export function useCalendar(options: UseCalendarOptions): { state: CalendarDataS
         setError(err instanceof Error ? err.message : 'calendar load failed')
         setStatus('error')
       })
-  }, [mode, anchor, options.client, options.athleteId, reloadKey])
+  }, [monthKey, options.client, options.athleteId, reloadKey])
 
   const { sessions, byDate } = useMemo(() => {
     const result = matchSessions(sessionsRaw, activities, today)
@@ -123,6 +129,9 @@ export function useCalendar(options: UseCalendarOptions): { state: CalendarDataS
   const next = useCallback(() => {
     setAnchor((current) => (mode === 'week' ? addDays(current, 7) : addMonths(current, 1)))
   }, [mode])
+
+  const prevMonth = useCallback(() => setAnchor((current) => addMonths(current, -1)), [])
+  const nextMonth = useCallback(() => setAnchor((current) => addMonths(current, 1)), [])
 
   const select = useCallback((date: string) => {
     setSelected(date)
@@ -169,7 +178,7 @@ export function useCalendar(options: UseCalendarOptions): { state: CalendarDataS
     movingId,
   }
 
-  const actions: CalendarActions = { setMode, select, goToday, prev, next, reload, moveSession }
+  const actions: CalendarActions = { setMode, select, goToday, prev, next, prevMonth, nextMonth, reload, moveSession }
 
   return { state, actions }
 }

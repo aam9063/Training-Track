@@ -27,7 +27,7 @@ const TermsConditions = lazy(() => import('./pages/TermsConditions'));
 
 
 // Athlete pages
-const Profile = lazy(() => import('./pages/athlete/Profile'));
+const ProfileTab = lazy(() => import('./features/profile'));
 const AthleteDashboard = lazy(() => import('./pages/athlete/Dashboard'));
 const Training = lazy(() => import('./pages/athlete/Training'));
 const CalendarTab = lazy(() => import('./features/calendar'));
@@ -113,7 +113,7 @@ function App() {
                     <Route path="library" element={<AthleteLibrary />} />
                     <Route path="my-reports" element={<MyReports />} />
                     <Route path="analysis-history" element={<AnalysisHistory />} />
-                    <Route path="profile" element={<Profile />} />
+                    <Route path="profile" element={<ProfileTab />} />
                     <Route path="activity/:activityId" element={<ActivityTab />} />
                     {/* Independent athlete routes */}
                     <Route path="my-plan" element={<IndependentRoute><MyPlan /></IndependentRoute>} />

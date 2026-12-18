@@ -71,6 +71,7 @@ export default function WeeklyDiaryForm({ compact = true, onSaved, defaultExpand
 
   // Allow parent to force-expand (e.g. Sunday banner click)
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- parent-driven expand; rebuilt in T11
     if (defaultExpanded) setExpanded(true);
   }, [defaultExpanded]);
 

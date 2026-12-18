@@ -60,7 +60,6 @@ type SupabaseAdmin = ReturnType<typeof getSupabaseAdmin>;
 // Structured log helper — JSON single-line for observability (mirrors strava-webhook).
 function logEvent(event: string, payload: Record<string, unknown> = {}) {
   try {
-    // eslint-disable-next-line no-console
     console.log(JSON.stringify({ event, ts: new Date().toISOString(), ...payload }));
   } catch {
     // no-op
@@ -287,7 +286,7 @@ function triggerPlanningAgent(athleteId: string, alertId: string | null) {
     });
 
   try {
-    // @ts-ignore EdgeRuntime.waitUntil is available in Supabase Edge Functions
+    // @ts-expect-error EdgeRuntime.waitUntil is available in Supabase Edge Functions
     EdgeRuntime.waitUntil(task);
   } catch {
     // Fall-through: promise still runs in background
@@ -394,7 +393,6 @@ async function runSweep(supabase: SupabaseAdmin, today: string, limit: number, o
 
   const ids = ((candidates || []) as Array<{ athlete_id: string }>).map((c) => c.athlete_id);
   for (const athleteId of ids) {
-    // eslint-disable-next-line no-await-in-loop
     await processAthlete(supabase, athleteId, today);
   }
 
@@ -422,7 +420,7 @@ function chainNextSweepPage(authHeader: string, limit: number, nextOffset: numbe
     });
 
   try {
-    // @ts-ignore EdgeRuntime.waitUntil is available in Supabase Edge Functions
+    // @ts-expect-error EdgeRuntime.waitUntil is available in Supabase Edge Functions
     EdgeRuntime.waitUntil(task);
   } catch {
     // Fall-through: promise still runs in background

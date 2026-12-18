@@ -117,6 +117,7 @@ export default function StravaActivityDetail({
   useEffect(() => {
     let cancelled = false;
     if (!athleteId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clears zones without athlete; rebuilt in T12
       setHrZones(null);
       return undefined;
     }

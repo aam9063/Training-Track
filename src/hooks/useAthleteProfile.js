@@ -35,6 +35,7 @@ export default function useAthleteProfile(userId) {
   }, [userId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial fetch; profile rebuilt in T13
     fetchProfile();
   }, [fetchProfile]);
 

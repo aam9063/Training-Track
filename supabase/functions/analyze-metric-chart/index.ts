@@ -340,10 +340,10 @@ const PROMPT_TEMPLATES: Record<
     let paceAvg = d?.pace_avg_sec ?? null;
     let paceMin = d?.pace_min_sec ?? null;
     let paceMax = d?.pace_max_sec ?? null;
-    let paceCv = d?.pace_cv_pct ?? null;
+    const paceCv = d?.pace_cv_pct ?? null;
     let hrAvg = d?.hr_avg_bpm ?? null;
     let hrMax = d?.hr_max_bpm ?? null;
-    let isPositiveSplit = d?.is_positive_split ?? null;
+    const isPositiveSplit = d?.is_positive_split ?? null;
 
     if (!samples && Array.isArray(d?.splits)) {
       const legacy = d.splits;

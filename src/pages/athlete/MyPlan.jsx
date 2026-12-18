@@ -38,7 +38,6 @@ import { getMyWeeklySessions } from '../../services/independentPlanService';
 import { DAYS_OF_WEEK } from '../../services/weeklyTrainingService';
 import { getActivityTypeLabel } from '../../services/stravaService';
 import { getRPEEmoji } from '../../services/rpeService';
-import { inferTrainingType, toLocalDateStr } from '../../lib/dateUtils';
 import useAthleteTestData from '../../hooks/useAthleteTestData';
 import VAMTestModal from '../../components/athlete/VAMTestModal';
 import {
@@ -135,8 +134,8 @@ function ActivePlanView({
   const {
     stravaConnected, stravaActivities, loadingStrava,
     visibleActivities,
-    activitiesRPE, editRpeActivity, setEditRpeActivity,
-    handleEditRPESave, showMoreActivities,
+    activitiesRPE, setEditRpeActivity,
+    showMoreActivities,
   } = useStravaActivities(profile?.id);
 
   const { athletePaces, latestVam, latestConconiTest, refresh: refreshTestData } = useAthleteTestData(profile?.id);

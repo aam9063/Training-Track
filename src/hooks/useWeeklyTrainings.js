@@ -119,6 +119,7 @@ export default function useWeeklyTrainings({ fetchFn, deps = [], transformFn }) 
     } finally {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- depsKey is read through depsRef; it is listed so a change in the serialized deps re-creates the loader
   }, [currentWeek, depsKey, defaultTransform]);
 
   useEffect(() => {

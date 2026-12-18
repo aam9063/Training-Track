@@ -459,8 +459,6 @@ Deno.serve(async (req) => {
 
     } else {
       // ── Coach path — existing logic ───────────────────────────────────────────
-      const eightWeeksAgo = new Date(Date.now() - 56 * 86400000).toISOString().split('T')[0];
-
       const [pmcRes, reportsRes, sessionsRes, diaryRes, wellnessRes, compRes, athleteRes, pacesRes] = await Promise.all([
         supabase.from('daily_training_load').select('ctl, atl, tsb').eq('athlete_id', athleteId).lte('date', today).order('date', { ascending: false }).limit(1).maybeSingle(),
         supabase.from('weekly_ai_reports').select('week_start, actual_km, planned_km, sessions_done, sessions_planned, avg_rpe, acwr, tsb, alert_level, ai_analysis').eq('athlete_id', athleteId).order('week_start', { ascending: false }).limit(4),

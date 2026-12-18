@@ -7,7 +7,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 import SplitText from '../common/SplitText';
 import IphoneMockup from '../common/IphoneMockup';
 
-export default function Hero({ audience, onSelectAudience }) {
+export default function Hero({ onSelectAudience }) {
   const { theme } = useTheme();
   const mobileImg = theme === 'dark' ? '/img/mobile-5-dark.png' : '/img/mobile-5.png';
 
